@@ -1,29 +1,22 @@
-import { Button } from "@/components/ui/button";
-import Image from "next/image";
-import Link from "next/link";
+import { NotebookFooter } from "@/components/notebook";
+import { PreviewLink as Link } from "@/components/preview-link";
 
 export default function BlogPage() {
-    return (
-        <div className="min-h-screen bg-stone-50 px-6 py-24">
-            <div className="mx-auto max-w-2xl">
-                <div className="mb-5 flex justify-end items-center">
-                    <Button variant={"outline"}>
-                        <Link href={"/blogs"}>back to blogs</Link>
-                    </Button>
-                </div>
-                <h1 className="font-extrabold text-2xl">Hello World</h1>
-                <p>{`${new Date("06/26/2026").toLocaleDateString("en-Us", {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric'
-                })}`}</p>
-
-                {/* content section */}
-            <div className="mt-10">
-                Blogs is under development!
-            </div>
-            </div>
-
-        </div>
-    )
+  return (
+    <main className="notebook-page notebook-width notes-page">
+      <Link href="/blogs" className="back-link">
+        Back to blogs
+      </Link>
+      <header className="blog-header">
+        <h1>Hello World</h1>
+        <time className="subtle" dateTime="2026-06-26">
+          June 26, 2026
+        </time>
+      </header>
+      <p className="page-lead">
+        This is the first entry in my notebook. More notes are on the way.
+      </p>
+      <NotebookFooter />
+    </main>
+  );
 }

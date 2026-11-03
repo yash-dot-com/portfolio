@@ -1,0 +1,17 @@
+{
+  "method": "Built-in image generation",
+  "prompts": [
+    {
+      "project": "Kickoff",
+      "prompt": "Use case: stylized-concept. Asset type: original portfolio project banner for Kickoff, a Node.js backend starter template. Create a wide 3:2 editorial technical print, inspired by aged engineering drawings and grainy photocopied systems diagrams. Muted blue-grey paper, subtle sage undertone, dense fine film grain, soft uneven shadows. Oversized bold charcoal modular bracket shapes and a branching connector pipeline, construction lines, fine dimension arrows, alignment crosses and small registration marks. Crop the large geometry beyond the canvas edges for confident scale. A few tiny labels only: Node, Express, Zod, Drizzle, PostgreSQL. Main composition feels like a beautifully typeset engineering blueprint for assembling a backend. No product screenshots, no glossy 3D, no neon, no gradients, no border, no watermark. Keep the lower-left fifth quieter for a project name that will be overlaid in the website. Do not render the project name or any extra headline. Reference images supplied earlier show the desired matte grain and mechanical drawing aesthetic; make an original composition."
+    },
+    {
+      "project": "Bites",
+      "prompt": "Use case: stylized-concept. Asset type: original portfolio project banner for Bites, a backend project exploring Redis caching. Wide 3:2 editorial technical print. Muted sage-grey paper with fine analog film grain, softly uneven illumination, dark charcoal ink; same tactile vintage engineering aesthetic as the earlier blueprint reference. Overlapping oversized rectangular memory/cache layers in axonometric construction, repeated key/value entries, a confident bold angular arrow passing through thin ruled grid cells. Fine drafting dimension arrows, alignment crosses, understated measurement ticks. Clear large graphic silhouette, close crop bleeding off the edges, refined limited palette. Small labels only: key, value, cache, Redis; avoid any other legible text. Quiet lower-left fifth for website title overlay. No product UI, no neon, no glossy 3D, no watermark, no frame. Original conceptual artwork about layers and fast retrieval, not a screenshot."
+    },
+    {
+      "project": "Kraby",
+      "prompt": "Use case: stylized-concept. Asset type: original portfolio project banner for Kraby, an AI agent cron job scheduler. Wide 3:2 editorial technical print. Muted dusty pale blue-grey paper, charcoal black ink, fine organic film grain, subtle paper texture and soft uneven shadows. An enormous tightly cropped mechanical clock dial with two bold geometric hands at 10:00, radial timing ticks, concentric arcs, fine engineering construction lines, dimension arrows, tiny registration crosses. A repeating sequence of simple node-circle / right-arrow / node-circle marks runs across part of the dial, suggesting scheduled agent tasks. A small understated cron notation '0 10 * * *' appears on the right. Quiet lower-left fifth for website title overlay. Matte aged engineering drawing aesthetic like the user reference; confident cropped geometry, no neon or glossy 3D, no product UI, no brand logos, no watermark, no frame, no project name or extra headline."
+    }
+  ]
+}

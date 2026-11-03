@@ -1,32 +1,28 @@
+import { PreviewLink } from "@/components/preview-link";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/components/ui/accordion"
-
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { ExternalLink } from "lucide-react"
+} from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 type Participation = {
-  eventName: string
-  description: string
-  linkToX: string
-  type: string
-}
+  eventName: string;
+  description: string;
+  linkToLinkedIn?: string;
+  linkToX: string;
+  type: string;
+};
 
 export function ParticipationSection({
   participation,
 }: {
-  participation: Participation[]
+  participation: Participation[];
 }) {
   return (
-    <Accordion
-      type="single"
-      collapsible
-      className="w-full space-y-2"
-    >
+    <Accordion type="single" collapsible className="w-full space-y-2">
       {participation.map((event, index) => (
         <AccordionItem
           key={event.eventName}
@@ -44,14 +40,9 @@ export function ParticipationSection({
         >
           <AccordionTrigger className="py-4 hover:no-underline">
             <div className="flex w-full items-start justify-between gap-4 pr-4">
-              <h3 className="text-left font-medium">
-                {event.eventName}
-              </h3>
+              <h3 className="text-left font-medium">{event.eventName}</h3>
 
-              <Badge
-                variant="secondary"
-                className="shrink-0"
-              >
+              <Badge variant="secondary" className="shrink-0">
                 {event.type}
               </Badge>
             </div>
@@ -64,18 +55,20 @@ export function ParticipationSection({
               </p>
             )}
 
-            {event.linkToX && (
-              <Button
-                variant="outline"
-                size="sm"
-                asChild
-              >
-                <a
-                  href={event.linkToX}
+            {event.linkToLinkedIn && (
+              <Button variant="outline" size="sm" asChild>
+                <PreviewLink
+                  href={event.linkToLinkedIn}
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <ExternalLink className="mr-2 size-4" />
+                  See my LinkedIn post
+                </PreviewLink>
+              </Button>
+            )}
+            {event.linkToX && (
+              <Button variant="outline" size="sm" asChild>
+                <a href={event.linkToX} target="_blank" rel="noreferrer">
                   View X Post
                 </a>
               </Button>
@@ -84,5 +77,5 @@ export function ParticipationSection({
         </AccordionItem>
       ))}
     </Accordion>
-  )
+  );
 }

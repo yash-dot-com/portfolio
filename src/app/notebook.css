@@ -38,10 +38,7 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
-.notebook-width {
-  width: min(540px, calc(100% - 36px));
-  margin-inline: auto;
-}
+.notebook-width,
 .work-width {
   width: min(600px, calc(100% - 36px));
   margin-inline: auto;
@@ -51,7 +48,7 @@ body {
   margin-inline: auto;
 }
 .notebook-home {
-  padding-block: 108px 72px;
+  padding-block: 87px 72px;
 }
 .identity {
   display: flex;
@@ -175,7 +172,7 @@ body {
   box-shadow: 0 1.5px 6px #00000006;
 }
 .notebook-page {
-  padding-block: 96px 66px;
+  padding-block: 96px 72px;
 }
 .notebook-back[data-slot="button"] {
   height: 27px;
@@ -625,7 +622,7 @@ body {
 }
 @media (max-width: 760px) {
   .notebook-home {
-    padding-block: 88px 72px;
+    padding-block: 76px 72px;
   }
   .identity {
     font-size: 13px;
@@ -652,7 +649,7 @@ body {
     gap: 24px;
   }
   .notebook-page {
-    padding-block: 48px 72px;
+    padding-block: 86px 72px;
   }
   .notebook-page-heading {
     margin-top: 32px;
@@ -1361,9 +1358,6 @@ body {
   text-underline-offset: 3px;
 }
 @media (max-width: 760px) {
-  .notebook-page {
-    padding-top: 86px;
-  }
   .event-expand[data-slot="accordion-trigger"] {
     min-height: 66px;
     grid-template-columns: minmax(0, 1fr) 70px 20px;

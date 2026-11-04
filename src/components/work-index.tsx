@@ -1,4 +1,4 @@
-import { BackHome, NotebookFooter } from "@/components/notebook";
+import { NotebookFooter } from "@/components/notebook";
 import { PreviewLink as Link } from "@/components/preview-link";
 import { Badge } from "@/components/ui/badge";
 import { projects } from "@/lib/projects";
@@ -21,7 +21,6 @@ const wins = [
 export function WorkIndex() {
   return (
     <main className="notebook-page work-width">
-      <BackHome />
       <header className="notebook-page-heading">
         <h1>work</h1>
         <p>Backends first. AI systems and infrastructure alongside.</p>
@@ -60,18 +59,21 @@ export function WorkIndex() {
           {wins.map((win) => (
             <div className="milestone" key={win.name}>
               <div>
-                <h3>{win.name}</h3>
+                <h3>
+                  {win.post ? (
+                    <Link
+                      href={win.post}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="milestone-link"
+                    >
+                      {win.name}
+                    </Link>
+                  ) : (
+                    win.name
+                  )}
+                </h3>
                 <p>{win.detail}</p>
-                {win.post && (
-                  <Link
-                    href={win.post}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="quiet-link"
-                  >
-                    See my LinkedIn post
-                  </Link>
-                )}
               </div>
               <Badge variant="secondary">{win.result}</Badge>
             </div>

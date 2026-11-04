@@ -91,11 +91,6 @@ export default async function ProjectPage({ params }: Props) {
           </ul>
         </section>
       )}
-      {slug === "qa-agent" && (
-        <Link className="quiet-link" href="/lab#verification">
-          Explore the verification walkthrough
-        </Link>
-      )}
       <ProjectMedia media={project.media} />
       <Link className="next-notebook" href={`/projects/${next.slug}`}>
         <span>next project</span>

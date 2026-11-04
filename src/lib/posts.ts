@@ -5,11 +5,13 @@ export const posts = [
     summary:
       "Two one-hour hands-on sessions at my college, and what teaching them helped me understand about cloud engineering.",
     kind: "session notes",
+    date: "2026-11-03",
+    displayDate: "Nov 3, 2026",
     document: "/documents/docker-kubernetes-sessions.pdf",
     documentTitle: "Docker & Kubernetes session slides",
     documentSize: "1.2 MB · 37 pages",
     introduction:
-      "I recently co-taught two one-hour hands-on sessions on Docker and Kubernetes at my college. A huge thank you to Dr. Maya Bembde Ma’am for the opportunity.",
+      "I recently co-taught two one-hour hands-on sessions on Docker and Kubernetes at my college. The sessions made me think more carefully about why cloud engineering can feel difficult to learn.",
     sections: [
       {
         title: "Start with the problem",
@@ -43,6 +45,8 @@ export const posts = [
     summary:
       "My presentation exploring the networking, application services, data systems, and AI compute behind a large-scale AI service.",
     kind: "presentation",
+    date: "2026-09-04",
+    displayDate: "Sep 4, 2026",
     document: "/documents/how-chatgpt-works-at-scale.pdf",
     documentTitle: "How ChatGPT works at scale",
     documentSize: "33 MB · 32 pages",

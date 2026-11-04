@@ -175,7 +175,7 @@ body {
   box-shadow: 0 1.5px 6px #00000006;
 }
 .notebook-page {
-  padding-block: 72px 66px;
+  padding-block: 96px 66px;
 }
 .notebook-back[data-slot="button"] {
   height: 27px;
@@ -289,6 +289,16 @@ body {
   line-height: 19.5px;
   font-weight: 400;
   letter-spacing: -0.015em;
+}
+.milestone-link {
+  color: inherit;
+  text-decoration: none;
+}
+.milestone-link:hover,
+.milestone-link:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 3px;
 }
 .milestone p {
   font-size: 10.5px;
@@ -1250,44 +1260,95 @@ body {
   font-weight: 500;
 }
 .document-heading p,
-.pdf-placeholder p,
-.pdf-loading {
+.document-section > p {
   color: var(--muted-foreground);
   font-size: 12px;
   line-height: 1.7;
-}
-.pdf-placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  min-height: 200px;
-  padding: 24px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--muted);
-  text-align: center;
-}
-.pdf-frame {
-  height: min(75svh, 760px);
-  min-height: 400px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-.pdf-loading {
-  padding: 24px;
-}
-.pdf-open-link {
-  margin-top: 14px;
 }
 @media (max-width: 760px) {
   .document-heading h2 {
     font-size: 16px;
   }
   .document-heading p,
-  .pdf-placeholder p {
+  .document-section > p {
     font-size: 14px;
+  }
+}
+
+.event-list {
+  margin-inline: -12px;
+}
+.event-row {
+  padding-inline: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.event-row:first-child {
+  border-top: 1px solid var(--border);
+}
+.event-row-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 56px;
+}
+.event-name {
+  color: var(--foreground);
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 21px;
+  letter-spacing: -0.015em;
+}
+a.event-name:hover,
+a.event-name:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 4px;
+}
+.event-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+}
+.event-row-actions [data-slot="badge"] {
+  border-radius: 999px;
+  font-size: 9.75px;
+  font-weight: 400;
+}
+.event-expand[data-slot="accordion-trigger"] {
+  flex: none;
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 999px;
+}
+.event-details[data-slot="accordion-content"] > div {
+  height: auto;
+  padding: 0 0 16px;
+}
+.event-details p {
+  max-width: 510px;
+  color: var(--muted-foreground);
+  font-size: 11.25px;
+  line-height: 1.75;
+}
+@media (max-width: 760px) {
+  .notebook-page {
+    padding-top: 86px;
+  }
+  .event-row-header {
+    min-height: 66px;
+  }
+  .event-name {
+    font-size: 15px;
+    line-height: 22px;
+  }
+  .event-row-actions [data-slot="badge"] {
+    display: none;
+  }
+  .event-details p {
+    font-size: 13px;
+    line-height: 1.7;
   }
 }

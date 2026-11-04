@@ -1,10 +1,9 @@
-import { BackHome, NotebookFooter } from "@/components/notebook";
+import { NotebookFooter } from "@/components/notebook";
 import { PreviewLink as Link } from "@/components/preview-link";
 import { posts } from "@/lib/posts";
 export default function BlogsPage() {
   return (
     <main className="notebook-page notebook-width notes-page">
-      <BackHome />
       <header className="notebook-page-heading">
         <h1>notes</h1>
         <p>Things I’m learning, building, and figuring out.</p>
@@ -18,7 +17,7 @@ export default function BlogsPage() {
           >
             <span>{post.title}</span>
             <span className="row-rule" aria-hidden="true" />
-            <span className="recent-kind">{post.kind}</span>
+            <time dateTime={post.date}>{post.displayDate}</time>
           </Link>
         ))}
         <Link href="/hello-world" className="note-row">

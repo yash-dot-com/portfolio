@@ -292,6 +292,12 @@ button:focus-visible,
 .site-nav > a[aria-current="page"] {
   color: var(--foreground);
 }
+.site-nav-divider {
+  width: 1px;
+  height: 16px;
+  margin-inline: 2px;
+  background: var(--border);
+}
 .theme-toggle {
   color: var(--muted-foreground);
   display: grid;
@@ -1183,6 +1189,10 @@ button:focus-visible,
   }
   .site-nav > a {
     padding-inline: 9px;
+  }
+  .site-nav-social,
+  .site-nav-divider {
+    display: none !important;
   }
   .home-content {
     padding-top: 325px;

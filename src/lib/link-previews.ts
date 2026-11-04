@@ -60,16 +60,6 @@ const pages: Record<string, Omit<LinkPreview, "destination">> = {
     description:
       "A hackathon prototype that explores user flows and gathers network, API, and visual evidence.",
   },
-  "/lab": {
-    title: "The lab",
-    description:
-      "Small interactive experiments in caching, scheduled agents, and verification.",
-  },
-  "/lab#verification": {
-    title: "The verification loop",
-    description:
-      "Explore a user flow, inspect signals, collect evidence, and hand off to a coding agent.",
-  },
   "/blogs": {
     title: "Notes",
     description: "A few notes on what I’m learning and building.",

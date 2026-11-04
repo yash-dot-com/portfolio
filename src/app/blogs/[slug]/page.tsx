@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { LazyPdf } from "@/components/lazy-pdf";
 import { NotebookFooter } from "@/components/notebook";
-import { PreviewLink as Link } from "@/components/preview-link";
+import { Button } from "@/components/ui/button";
 import { posts } from "@/lib/posts";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -22,9 +21,6 @@ export default async function PostPage({ params }: Props) {
   if (!post) notFound();
   return (
     <main className="notebook-page notebook-width notes-page">
-      <Link href="/blogs" className="notebook-back">
-        notes
-      </Link>
       <header className="notebook-page-heading">
         <p className="detail-category">{post.kind}</p>
         <h1>{post.title}</h1>
@@ -41,11 +37,19 @@ export default async function PostPage({ params }: Props) {
             </ul>
           </section>
         ))}
-        <LazyPdf
-          src={post.document}
-          title={post.documentTitle}
-          size={post.documentSize}
-        />
+        <section className="document-section" aria-label={post.documentTitle}>
+          <div className="document-heading">
+            <div>
+              <h2>{post.documentTitle}</h2>
+              <p>{post.documentSize}</p>
+            </div>
+            <Button asChild variant="outline">
+              <a href={post.document} target="_blank" rel="noreferrer">
+                Open PDF in a new tab
+              </a>
+            </Button>
+          </div>
+        </section>
       </article>
       <NotebookFooter />
     </main>

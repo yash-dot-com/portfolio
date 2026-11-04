@@ -1,4 +1,4 @@
-import { Identity, NotebookFooter } from "@/components/notebook";
+import { NotebookFooter } from "@/components/notebook";
 import { PreviewLink as Link } from "@/components/preview-link";
 import { Badge } from "@/components/ui/badge";
 import { recent } from "@/lib/recent";
@@ -6,7 +6,6 @@ import { recent } from "@/lib/recent";
 export default function HomePage() {
   return (
     <main className="notebook-home notebook-width">
-      <Identity />
       <div className="introduction">
         <h1>
           I’m Yash. I build backends and AI systems, work with DevOps, and
@@ -18,11 +17,7 @@ export default function HomePage() {
           </li>
           <li>
             I’m exploring agentic systems and AI infrastructure. See my{" "}
-            <Link href="/work">work</Link>,{" "}
-            <Link href="/lab" className="ink-link">
-              lab
-            </Link>
-            , and{" "}
+            <Link href="/work">work</Link> and{" "}
             <Link href="/blogs" className="ink-link">
               notes
             </Link>

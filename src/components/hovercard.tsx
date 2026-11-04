@@ -6,7 +6,6 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
 type Participation = {
   eventName: string;
@@ -22,57 +21,35 @@ export function ParticipationSection({
   participation: Participation[];
 }) {
   return (
-    <Accordion type="single" collapsible className="w-full space-y-2">
+    <Accordion type="single" collapsible className="event-list">
       {participation.map((event, index) => (
         <AccordionItem
           key={event.eventName}
           value={`item-${index}`}
-          className="
-            rounded-xl
-            border
-            bg-card/50
-            px-4
-            transition-all
-            duration-300
-            hover:bg-accent/40
-            hover:shadow-sm
-          "
+          className="event-row"
         >
-          <AccordionTrigger className="py-4 hover:no-underline">
-            <div className="flex w-full items-start justify-between gap-4 pr-4">
-              <h3 className="text-left font-medium">{event.eventName}</h3>
-
-              <Badge variant="secondary" className="shrink-0">
-                {event.type}
-              </Badge>
+          <div className="event-row-header">
+            {event.linkToLinkedIn ? (
+              <PreviewLink
+                href={event.linkToLinkedIn}
+                target="_blank"
+                rel="noreferrer"
+                className="event-name"
+              >
+                {event.eventName}
+              </PreviewLink>
+            ) : (
+              <h3 className="event-name">{event.eventName}</h3>
+            )}
+            <div className="event-row-actions">
+              <Badge variant="secondary">{event.type}</Badge>
+              <AccordionTrigger className="event-expand">
+                <span className="sr-only">Show details</span>
+              </AccordionTrigger>
             </div>
-          </AccordionTrigger>
-
-          <AccordionContent className="space-y-4 pb-4">
-            {event.description && (
-              <p className="text-sm leading-7 text-muted-foreground">
-                {event.description}
-              </p>
-            )}
-
-            {event.linkToLinkedIn && (
-              <Button variant="outline" size="sm" asChild>
-                <PreviewLink
-                  href={event.linkToLinkedIn}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  See my LinkedIn post
-                </PreviewLink>
-              </Button>
-            )}
-            {event.linkToX && (
-              <Button variant="outline" size="sm" asChild>
-                <a href={event.linkToX} target="_blank" rel="noreferrer">
-                  View X Post
-                </a>
-              </Button>
-            )}
+          </div>
+          <AccordionContent className="event-details">
+            {event.description && <p>{event.description}</p>}
           </AccordionContent>
         </AccordionItem>
       ))}

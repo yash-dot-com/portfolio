@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ParticipationSection } from "@/components/hovercard";
-import { BackHome, NotebookFooter } from "@/components/notebook";
+import { NotebookFooter } from "@/components/notebook";
 import { participation } from "@/lib/participation";
 
 export const metadata: Metadata = {
@@ -9,17 +9,14 @@ export const metadata: Metadata = {
 
 export default function EventsPage() {
   return (
-    <main className="reading-page page-width events-page">
-      <BackHome />
-      <p className="eyebrow">Outside the editor</p>
-      <h1>Hackathons & events</h1>
-      <p className="page-lead">
-        I love to attend tech events, hackathons & conferences! Here are a few
-        I&apos;ve been a part of.
-      </p>
-      <div className="events-list">
+    <main className="notebook-page work-width events-page">
+      <header className="notebook-page-heading">
+        <h1>Hackathons &amp; events</h1>
+        <p>A few places I have built, competed, learned, and contributed.</p>
+      </header>
+      <section className="index-section" aria-label="Events and participation">
         <ParticipationSection participation={participation} />
-      </div>
+      </section>
       <NotebookFooter />
     </main>
   );

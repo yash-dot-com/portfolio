@@ -1434,7 +1434,7 @@ button:focus-visible,
 .scroll-edge {
   position: absolute;
   opacity: 0;
-  transition: opacity 240ms;
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .scroll-edge[data-visible="true"] {
   opacity: 1;
@@ -1461,7 +1461,7 @@ button:focus-visible,
 .scroll-edges-vertical .scroll-edge {
   left: 0;
   right: 0;
-  height: 64px;
+  height: 128px;
 }
 .scroll-edges-vertical .scroll-edge-start {
   top: 0;
@@ -1542,6 +1542,66 @@ button:focus-visible,
       #0001 17.6%,
       transparent 22%
     ), var(--cross-fade, linear-gradient(#000, #000));
+}
+.scroll-edges-vertical .scroll-edge > span:nth-child(1) {
+  mask-image: linear-gradient(
+    var(--fade-direction),
+    #000 0%,
+    #000c 36%,
+    #0006 64%,
+    #0001 88%,
+    transparent 100%
+  );
+}
+.scroll-edges-vertical .scroll-edge > span:nth-child(2) {
+  mask-image: linear-gradient(
+    var(--fade-direction),
+    #000 0%,
+    #000c 30%,
+    #0006 54%,
+    #0001 76%,
+    transparent 92%
+  );
+}
+.scroll-edges-vertical .scroll-edge > span:nth-child(3) {
+  mask-image: linear-gradient(
+    var(--fade-direction),
+    #000 0%,
+    #000c 24%,
+    #0006 44%,
+    #0001 62%,
+    transparent 80%
+  );
+}
+.scroll-edges-vertical .scroll-edge > span:nth-child(4) {
+  mask-image: linear-gradient(
+    var(--fade-direction),
+    #000 0%,
+    #000c 18%,
+    #0006 34%,
+    #0001 48%,
+    transparent 64%
+  );
+}
+.scroll-edges-vertical .scroll-edge > span:nth-child(5) {
+  mask-image: linear-gradient(
+    var(--fade-direction),
+    #000 0%,
+    #000c 12%,
+    #0006 24%,
+    #0001 35%,
+    transparent 48%
+  );
+}
+.scroll-edges-vertical .scroll-edge > span:nth-child(6) {
+  mask-image: linear-gradient(
+    var(--fade-direction),
+    #000 0%,
+    #000c 8%,
+    #0006 16%,
+    #0001 25%,
+    transparent 36%
+  );
 }
 .project-media {
   display: block;

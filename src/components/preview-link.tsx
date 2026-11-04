@@ -2,7 +2,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ComponentProps, useState } from "react";
+import {
+  isValidElement,
+  type ComponentProps,
+  type ReactNode,
+  useState,
+} from "react";
 import {
   HoverCard,
   HoverCardContent,
@@ -14,6 +19,40 @@ type Props = ComponentProps<typeof Link> & {
   preview?: boolean;
   previewKey?: string;
 };
+
+function getText(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(getText).join(" ");
+  if (isValidElement<{ children?: ReactNode }>(node)) {
+    return getText(node.props.children);
+  }
+  return "";
+}
+
+function normalizeText(value: string) {
+  return value
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .split(/\s+/)
+    .map((word) =>
+      word.length > 3 && word.endsWith("s") ? word.slice(0, -1) : word,
+    )
+    .join(" ")
+    .trim();
+}
+
+function repeatsLinkText(value: string, linkText: string) {
+  const content = normalizeText(value);
+  const label = normalizeText(linkText);
+  return Boolean(
+    label &&
+      (content === label ||
+        ` ${content} `.includes(` ${label} `) ||
+        ` ${label} `.includes(` ${content} `)),
+  );
+}
+
 export function PreviewLink({
   children,
   onClick,
@@ -30,6 +69,9 @@ export function PreviewLink({
       ? props.href
       : `${props.href.pathname ?? "/"}${props.href.hash ?? ""}`;
   const preview = getLinkPreview(previewKey ?? href);
+  const linkText = getText(children);
+  const hideTitle = repeatsLinkText(preview.title, linkText);
+  const hideDestination = repeatsLinkText(preview.destination, linkText);
   const destinationPath = href.startsWith("/")
     ? href.split(/[?#]/)[0]
     : href.startsWith("#")
@@ -80,9 +122,11 @@ export function PreviewLink({
       >
         {preview.links ? (
           <div className="link-preview-body">
-            <div className="link-preview-heading">
-              <strong>{preview.title}</strong>
-            </div>
+            {!hideTitle && (
+              <div className="link-preview-heading">
+                <strong>{preview.title}</strong>
+              </div>
+            )}
             <p>{preview.description}</p>
             <nav className="contact-preview-links" aria-label="Contact me">
               {preview.links.map((link) => (
@@ -121,12 +165,14 @@ export function PreviewLink({
               </div>
             )}
             <div className="link-preview-body">
-              <div className="link-preview-heading">
-                <strong>{preview.title}</strong>
-                {samePage && (
-                  <span className="current-page-label">this page</span>
-                )}
-              </div>
+              {(!hideTitle || samePage) && (
+                <div className="link-preview-heading">
+                  {!hideTitle && <strong>{preview.title}</strong>}
+                  {samePage && (
+                    <span className="current-page-label">this page</span>
+                  )}
+                </div>
+              )}
               <p>{preview.description}</p>
               {preview.points && (
                 <ul className="preview-points">
@@ -135,9 +181,11 @@ export function PreviewLink({
                   ))}
                 </ul>
               )}
-              <span className="link-preview-destination">
-                {preview.destination}
-              </span>
+              {!hideDestination && (
+                <span className="link-preview-destination">
+                  {preview.destination}
+                </span>
+              )}
             </div>
           </Link>
         )}

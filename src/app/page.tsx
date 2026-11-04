@@ -8,8 +8,8 @@ export default function HomePage() {
     <main className="notebook-home notebook-width">
       <div className="introduction">
         <h1>
-          I’m Yash. I build backends and AI systems, work with DevOps, and
-          sometimes design because I love it.
+          I’m Yash. I build scalable backends and reliable AI systems, including
+          agents. I also work across cloud and DevOps.
         </h1>
         <ul className="intro-points">
           <li>

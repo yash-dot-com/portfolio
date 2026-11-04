@@ -843,6 +843,9 @@ body {
   font-size: 12px;
   line-height: 1.7;
 }
+.link-preview-body > p:first-child {
+  margin-top: 0;
+}
 .link-preview-destination {
   display: block;
   margin-top: 13px;
@@ -1120,6 +1123,10 @@ body {
   margin-inline: -12px;
   border-radius: 999px;
   transition: background-color 180ms;
+}
+.note-row .row-rule {
+  display: block;
+  min-width: 16px;
 }
 .note-row:hover,
 .note-row:focus-visible {

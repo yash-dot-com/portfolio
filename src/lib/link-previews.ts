@@ -61,7 +61,7 @@ const pages: Record<string, Omit<LinkPreview, "destination">> = {
       "A hackathon prototype that explores user flows and gathers network, API, and visual evidence.",
   },
   "/blogs": {
-    title: "Notes",
+    title: "Blog",
     description: "A few notes on what I’m learning and building.",
   },
   "/events": {

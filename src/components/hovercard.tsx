@@ -13,6 +13,7 @@ type Participation = {
   linkToLinkedIn?: string;
   linkToX: string;
   type: string;
+  result?: string;
 };
 
 export function ParticipationSection({
@@ -28,28 +29,38 @@ export function ParticipationSection({
           value={`item-${index}`}
           className="event-row"
         >
-          <div className="event-row-header">
-            {event.linkToLinkedIn ? (
+          <AccordionTrigger className="event-expand">
+            <span className="event-name">{event.eventName}</span>
+            {event.result && (
+              <Badge variant="secondary" className="event-result">
+                {event.result}
+              </Badge>
+            )}
+            {!event.result && <span className="event-result-spacer" aria-hidden="true" />}
+            <span className="sr-only">Show details</span>
+          </AccordionTrigger>
+          <AccordionContent className="event-details">
+            {event.description && <p>{event.description}</p>}
+            {event.linkToLinkedIn && (
               <PreviewLink
                 href={event.linkToLinkedIn}
                 target="_blank"
                 rel="noreferrer"
-                className="event-name"
+                className="event-post-link"
               >
-                {event.eventName}
+                See the LinkedIn post
               </PreviewLink>
-            ) : (
-              <h3 className="event-name">{event.eventName}</h3>
             )}
-            <div className="event-row-actions">
-              <Badge variant="secondary">{event.type}</Badge>
-              <AccordionTrigger className="event-expand">
-                <span className="sr-only">Show details</span>
-              </AccordionTrigger>
-            </div>
-          </div>
-          <AccordionContent className="event-details">
-            {event.description && <p>{event.description}</p>}
+            {event.linkToX && (
+              <PreviewLink
+                href={event.linkToX}
+                target="_blank"
+                rel="noreferrer"
+                className="event-post-link"
+              >
+                See the X post
+              </PreviewLink>
+            )}
           </AccordionContent>
         </AccordionItem>
       ))}

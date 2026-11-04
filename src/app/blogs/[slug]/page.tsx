@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NotebookFooter } from "@/components/notebook";
+import { PreviewLink } from "@/components/preview-link";
 import { Button } from "@/components/ui/button";
 import { posts } from "@/lib/posts";
 
@@ -22,7 +23,9 @@ export default async function PostPage({ params }: Props) {
   return (
     <main className="notebook-page notebook-width notes-page">
       <header className="notebook-page-heading">
-        <p className="detail-category">{post.kind}</p>
+        <PreviewLink href="/blogs" className="blog-index-link">
+          blog
+        </PreviewLink>
         <h1>{post.title}</h1>
         <p>{post.introduction}</p>
       </header>

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 const navigation = [
   { href: "/", label: "home" },
   { href: "/work", label: "work" },
-  { href: "/blogs", label: "notes" },
+  { href: "/blogs", label: "blog" },
   { href: "/events", label: "events" },
 ];
 

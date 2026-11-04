@@ -7,7 +7,7 @@ export function NotebookFooter() {
       </Link>
       <nav aria-label="Explore">
         <Link href="/work">work</Link>
-        <Link href="/blogs">notes</Link>
+        <Link href="/blogs">blog</Link>
         <Link href="/events">events</Link>
       </nav>
     </footer>

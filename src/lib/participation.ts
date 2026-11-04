@@ -6,6 +6,7 @@ export const participation = [
     linkToX: "",
     linkToLinkedIn: "https://lnkd.in/p/d_7n_Xeh",
     type: "Hackathon",
+    result: "3rd place",
   },
   {
     eventName: "FlytBase · Tireless Hand Challenge",
@@ -14,6 +15,7 @@ export const participation = [
     linkToX: "",
     linkToLinkedIn: "https://lnkd.in/p/d9mDw3Zn",
     type: "Hackathon",
+    result: "Top 5",
   },
   {
     eventName: "HackBricks @ MIT Banglore",
@@ -21,6 +23,14 @@ export const participation = [
       "Our Team was placed 8th in the first qualifying round across 500+ teams, we worked on data insights project, called DisruptionEngine which is a global event chain intelligence system which can analyze complex geopolitical events & derieve insights for businesses to stay ahead of supply chain disruption.",
     linkToX: "",
     type: "Hackathon",
+    result: "Top 8",
+  },
+  {
+    eventName: "Neurathon 2025 by INNS @ PCCoE, Pune",
+    description: "Runner Up, won 5K rupees.",
+    linkToX: "",
+    type: "Hackthon",
+    result: "Runner-up",
   },
   {
     eventName: "Open Source Connect Hackathon @ HackCulture",
@@ -74,11 +84,5 @@ export const participation = [
       "Problem statment was based on optimizing the vehicle flow through the heart of Banglore, reduce the congestion, so we trained a Random Forest Regressor model, achieved 94.6% accuracy",
     linkToX: "",
     type: "Hackathon",
-  },
-  {
-    eventName: "Neurathon 2025 by INNS @ PCCoE, Pune",
-    description: "Runner Up, won 5K rupees.",
-    linkToX: "",
-    type: "Hackthon",
   },
 ];

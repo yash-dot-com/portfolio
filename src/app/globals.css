@@ -261,7 +261,7 @@ button:focus-visible,
   gap: 4px;
   width: max-content;
   max-width: 100%;
-  padding: 3px 6px;
+  padding: 4px;
   border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
   border-radius: 999px;
   background: color-mix(in srgb, var(--background) 78%, transparent);
@@ -288,9 +288,14 @@ button:focus-visible,
     color 180ms,
     background 180ms;
 }
-.site-nav > a:hover,
+.site-nav > a:hover {
+  color: var(--foreground);
+}
 .site-nav > a[aria-current="page"] {
   color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+  box-shadow: inset 0 1px 0
+    color-mix(in srgb, var(--foreground) 3%, transparent);
 }
 .site-nav-divider {
   width: 1px;
@@ -1185,7 +1190,7 @@ button:focus-visible,
   .site-nav {
     gap: 0;
     font-size: 12px;
-    padding: 3px 4px;
+    padding: 4px;
   }
   .site-nav > a {
     padding-inline: 9px;

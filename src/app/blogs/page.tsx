@@ -5,10 +5,10 @@ export default function BlogsPage() {
   return (
     <main className="notebook-page notebook-width notes-page">
       <header className="notebook-page-heading">
-        <h1>notes</h1>
+        <h1>blog</h1>
         <p>Things I’m learning, building, and figuring out.</p>
       </header>
-      <section className="notes-list" aria-label="Published notes">
+      <section className="notes-list" aria-label="Blog posts">
         {posts.map((post) => (
           <Link
             href={`/blogs/${post.slug}`}

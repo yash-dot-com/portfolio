@@ -19,7 +19,7 @@ export default function HomePage() {
             I’m exploring agentic systems and AI infrastructure. See my{" "}
             <Link href="/work">work</Link> and{" "}
             <Link href="/blogs" className="ink-link">
-              notes
+              blogs
             </Link>
             .
           </li>
@@ -64,14 +64,14 @@ export default function HomePage() {
         <div className="milestone-list">
           <div className="milestone">
             <div>
-              <h3>Web Development Head</h3>
+              <h3>Web &amp; Cloud Head</h3>
               <p>I lead web initiatives, workshops, and event planning.</p>
             </div>
             <Badge variant="secondary">GDG PCCOE</Badge>
           </div>
           <div className="milestone">
             <div>
-              <h3>Blind Coding Event Lead</h3>
+              <h3>Spectrum 24 Event Lead</h3>
               <p>I helped plan and run events with up to 150 registrations.</p>
             </div>
             <Badge variant="secondary">PCCOE</Badge>

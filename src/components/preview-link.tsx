@@ -69,6 +69,11 @@ export function PreviewLink({
       ? props.href
       : `${props.href.pathname ?? "/"}${props.href.hash ?? ""}`;
   const preview = getLinkPreview(previewKey ?? href);
+  const rightAlignedPreview =
+    typeof props.className === "string" &&
+    props.className
+      .split(/\s+/)
+      .some((className) => ["recent-entry", "work-row"].includes(className));
   const linkText = getText(children);
   const hideTitle = repeatsLinkText(preview.title, linkText);
   const hideDestination = repeatsLinkText(preview.destination, linkText);
@@ -115,7 +120,8 @@ export function PreviewLink({
       </HoverCardTrigger>
       <HoverCardContent
         side="bottom"
-        align="start"
+        align={rightAlignedPreview ? "end" : "start"}
+        alignOffset={rightAlignedPreview ? -48 : 0}
         sideOffset={6}
         collisionPadding={16}
         className="link-preview"

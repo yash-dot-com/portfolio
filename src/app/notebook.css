@@ -1163,6 +1163,9 @@ body {
   color: var(--muted-foreground);
   text-align: right;
 }
+.compact-recents .recent-kind {
+  display: none;
+}
 .project-screenshots {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

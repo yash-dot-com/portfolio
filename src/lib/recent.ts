@@ -3,6 +3,7 @@ export const recent = [
   {
     title: "Teaching Docker & Kubernetes",
     kind: "session · college",
+    image: "/recent/docker-kubernetes.png",
     description:
       "Two one-hour hands-on sessions, starting with the problem before the tool.",
     href: "/blogs/docker-kubernetes-sessions",
@@ -10,6 +11,7 @@ export const recent = [
   {
     title: "OpenAI DevDay Community Hackathon, Pune",
     kind: "win · 3rd place",
+    image: "/recent/openai-devday.png",
     description: "3rd place with Pramanik. See my post on LinkedIn.",
     href: "https://lnkd.in/p/d_7n_Xeh",
   },

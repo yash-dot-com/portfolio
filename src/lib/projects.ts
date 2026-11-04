@@ -78,7 +78,7 @@ export const projects: Project[] = [
     description:
       "A cloud-native distributed web crawler that produces HTML, text, metadata, and JSONL datasets for LLM training, RAG, and search. Decoupled AWS services handle scheduling, crawling, URL discovery, and storage, with Terraform for reproducible deployments. URL normalization, deduplication, crawl limits, filtering, and robots.txt compliance keep crawling controlled.",
     repoUrl: "https://github.com/yash-dot-com/corpora",
-    previewImage: "/projects/crawl-io/fanout-system-arch-crawlio.webp",
+    previewImage: "/recent/crawl-io.png",
     technologies: [
       "Python",
       "httpx",
@@ -100,6 +100,7 @@ export const projects: Project[] = [
     description:
       "An autonomous end-to-end QA hackathon prototype that explores user flows, inspects network and API signals, and gathers visual evidence for coding-agent handoffs. Top 5 at FlytBase’s Tireless Hand Challenge.",
     repoUrl: "",
+    previewImage: "/recent/qa-agent.png",
     technologies: ["agent-browser"],
     media: [],
   },

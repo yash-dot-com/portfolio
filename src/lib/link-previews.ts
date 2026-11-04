@@ -45,6 +45,7 @@ const pages: Record<string, Omit<LinkPreview, "destination">> = {
   "https://lnkd.in/p/d_7n_Xeh": {
     title: "Pramanik · 3rd place",
     description: "My post about the OpenAI DevDay Community Hackathon, Pune.",
+    image: "/recent/openai-devday.png",
   },
   "https://lnkd.in/p/d9mDw3Zn": {
     title: "Autonomous QA agent · Top 5",
@@ -125,6 +126,7 @@ export function getLinkPreview(href: string): LinkPreview {
       title: post.title,
       description: post.summary,
       destination: `notes / ${post.kind}`,
+      image: post.image,
     };
   const recentItem = recent.find((item) => item.href === href);
   if (recentItem)
@@ -132,6 +134,7 @@ export function getLinkPreview(href: string): LinkPreview {
       title: recentItem.title,
       description: recentItem.description,
       destination: recentItem.kind,
+      image: recentItem.image,
     };
   if (href.startsWith("mailto:"))
     return {

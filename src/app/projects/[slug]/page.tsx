@@ -1,4 +1,4 @@
-import { Star } from "lucide-react";
+import { ArrowLeft, Star } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NotebookFooter } from "@/components/notebook";
@@ -33,8 +33,11 @@ export default async function ProjectPage({ params }: Props) {
   const next = projects[(index + 1) % projects.length];
   return (
     <main className="notebook-page notebook-width project-notebook">
-      <Button asChild variant="link" className="notebook-back">
-        <Link href="/work">work</Link>
+      <Button asChild variant="outline" size="sm" className="project-back">
+        <Link href="/work">
+          <ArrowLeft aria-hidden="true" />
+          Back to work
+        </Link>
       </Button>
       <header className="notebook-page-heading">
         <p className="detail-category">{project.category}</p>

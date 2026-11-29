@@ -47,7 +47,8 @@ export default function HomePage() {
           {recent.map((item) => (
             <Link
               href={item.href}
-              key={item.href}
+              key={item.previewKey ?? item.href}
+              previewKey={item.previewKey}
               className="recent-entry"
               target={item.href.startsWith("https://") ? "_blank" : undefined}
               rel={item.href.startsWith("https://") ? "noreferrer" : undefined}

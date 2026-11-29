@@ -31,6 +31,18 @@ export default async function ProjectPage({ params }: Props) {
   if (index < 0) notFound();
   const project = projects[index];
   const next = projects[(index + 1) % projects.length];
+  const isSocratica = slug === "socratica";
+  const stories = (projectStories[slug] ?? []).map((section) => (
+    <section key={section.title} className="detail-section">
+      <h2>{section.title}</h2>
+      <ul className="digest-points">
+        {section.points.map((point) => (
+          <li key={point}>{point}</li>
+        ))}
+      </ul>
+      {section.images && <ProjectScreenshots images={section.images} />}
+    </section>
+  ));
   return (
     <main className="notebook-page notebook-width project-notebook">
       <Button asChild variant="outline" size="sm" className="project-back">
@@ -48,9 +60,7 @@ export default async function ProjectPage({ params }: Props) {
         {project.liveUrl && (
           <Button asChild variant="outline">
             <Link href={project.liveUrl} target="_blank" rel="noreferrer">
-              {slug === "socratica"
-                ? "Visit web prototype"
-                : "Visit live project"}
+              {isSocratica ? "Visit web prototype" : "Visit live project"}
             </Link>
           </Button>
         )}
@@ -58,7 +68,7 @@ export default async function ProjectPage({ params }: Props) {
           <Button asChild variant="ghost">
             <Link href={project.repoUrl} target="_blank" rel="noreferrer">
               <Star size={15} aria-hidden="true" />{" "}
-              {slug === "socratica" ? "Prototype on GitHub" : "GitHub"}
+              {isSocratica ? "Prototype on GitHub" : "GitHub"}
             </Link>
           </Button>
         )}
@@ -68,6 +78,7 @@ export default async function ProjectPage({ params }: Props) {
           <li key={point}>{point}</li>
         ))}
       </ul>
+      {isSocratica ? stories[0] : null}
       {project.youtubeVideos?.map((video) => (
         <YouTubeVideo key={video.id} {...video} />
       ))}
@@ -76,17 +87,7 @@ export default async function ProjectPage({ params }: Props) {
           <ProjectCover project={project} />
         </div>
       )}
-      {projectStories[slug]?.map((section) => (
-        <section key={section.title} className="detail-section">
-          <h2>{section.title}</h2>
-          <ul className="digest-points">
-            {section.points.map((point) => (
-              <li key={point}>{point}</li>
-            ))}
-          </ul>
-          {section.images && <ProjectScreenshots images={section.images} />}
-        </section>
-      ))}
+      {isSocratica ? stories.slice(1) : stories}
       {project.technologies.length > 0 && (
         <section className="detail-section">
           <h2>Built with</h2>

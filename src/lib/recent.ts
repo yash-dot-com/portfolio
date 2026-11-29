@@ -1,6 +1,15 @@
 // Add a project, GitHub release, LinkedIn post, or X post here using its real URL.
 export const recent = [
   {
+    title: "Designing Socratica v2",
+    kind: "post · design",
+    image: "/projects/socratica/socratica-v2-aws-vpc.webp",
+    description:
+      "I designed the entire UI and UX for Socratica v2 myself. Building a landing page is easy. Agents still struggle to make a daily-use tool feel clear, uncluttered, and easy to work in. I wrote a DESIGN.md to help them ship production-quality interfaces.",
+    href: "/projects/socratica",
+    previewKey: "socratica-v2-design",
+  },
+  {
     title: "Teaching Docker & Kubernetes",
     kind: "session · college",
     image: "/recent/docker-kubernetes.png",

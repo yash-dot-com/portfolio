@@ -128,7 +128,9 @@ export function getLinkPreview(href: string): LinkPreview {
       destination: `notes / ${post.kind}`,
       image: post.image,
     };
-  const recentItem = recent.find((item) => item.href === href);
+  const recentItem = recent.find(
+    (item) => (item.previewKey ?? item.href) === href,
+  );
   if (recentItem)
     return {
       title: recentItem.title,

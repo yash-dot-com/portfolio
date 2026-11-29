@@ -41,9 +41,11 @@ export const recent = [
   {
     title: "Socratica",
     kind: "project · desktop app",
+    image: "/projects/socratica/socratica-demo-screenshot-important.webp",
     description:
       "Socratica v2 brings a redesigned whiteboard and AI-guided lessons to a Tauri desktop app.",
     href: "/projects/socratica",
+    previewKey: "socratica-project",
   },
   {
     title: "Autonomous QA agent",

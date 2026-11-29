@@ -10,6 +10,8 @@ import socraticaDemo from "../../public/projects/socratica/socratica-demo-screen
 import socraticaFeatures from "../../public/projects/socratica/socratica-features-screenshot.webp";
 import socraticaHome from "../../public/projects/socratica/socratica-landing-page-screenshot.webp";
 import socraticaSession from "../../public/projects/socratica/socratica-new-session-screenshot.webp";
+import socraticaV2AwsVpc from "../../public/projects/socratica/socratica-v2-aws-vpc.webp";
+import socraticaV2Kubernetes from "../../public/projects/socratica/socratica-v2-kubernetes.webp";
 import socraticaWaitlist from "../../public/projects/socratica/socratica-waitlist-screenshot.webp";
 
 type Story = {
@@ -31,10 +33,9 @@ export const projectHighlights: Record<string, string[]> = {
     "3rd place at the OpenAI DevDay Community Hackathon, Pune.",
   ],
   socratica: [
-    "An AI tutor that draws and explains on a shared whiteboard.",
-    "Sketch, select confusing content, and ask contextual follow-ups.",
-    "Private beta with a closed pilot with schoolchildren.",
-    "Sarvam AI voice interaction is in development.",
+    "Socratica v2 is a Tauri desktop app with a redesigned learning workspace.",
+    "The AI tutor draws on a shared whiteboard while you work through a lesson in chat.",
+    "Select parts of a diagram to ask follow-up questions and use the lesson outline to track your progress.",
   ],
   "crawl-io": [
     "Distributed web crawling for LLM training, RAG, and search datasets.",
@@ -129,7 +130,28 @@ export const projectStories: Record<string, Story[]> = {
   ],
   socratica: [
     {
-      title: "Think together on a canvas",
+      title: "Socratica v2 desktop workspace",
+      points: [
+        "The redesigned layout puts the whiteboard and lesson conversation side by side.",
+        "Replay a completed lesson or read the tutor’s response aloud.",
+      ],
+      images: [
+        {
+          image: socraticaV2Kubernetes,
+          alt: "Socratica v2 desktop app with a Kubernetes diagram beside a completed lesson outline",
+          caption:
+            "A Kubernetes lesson pairs the cluster diagram with a progress checklist and a review question.",
+        },
+        {
+          image: socraticaV2AwsVpc,
+          alt: "Socratica v2 desktop app with an AWS VPC diagram beside a conversation about subnets and gateways",
+          caption:
+            "An AWS VPC diagram stays visible while the tutor walks through public and private subnets, gateways, and routing.",
+        },
+      ],
+    },
+    {
+      title: "The original web prototype",
       points: [
         "The tutor draws and explains alongside the learner.",
         "Keep drawings and conversation together for contextual follow-ups.",
@@ -144,11 +166,11 @@ export const projectStories: Record<string, Story[]> = {
       ],
     },
     {
-      title: "Start with a question",
+      title: "Starting a session in the prototype",
       points: [
         "Begin a session with a question or a sketch.",
         "Explore graphs, geometry, and visual explanations.",
-        "Voice interaction is in development.",
+        "The prototype explored voice interaction.",
       ],
       images: [
         {
@@ -164,7 +186,7 @@ export const projectStories: Record<string, Story[]> = {
       ],
     },
     {
-      title: "Private beta",
+      title: "The web prototype’s private beta",
       points: [
         "A closed pilot with schoolchildren.",
         "An invitation flow for people interested in trying the workspace.",

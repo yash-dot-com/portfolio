@@ -53,11 +53,14 @@ export const projects: Project[] = [
     category: "Learning",
     tagline: "A whole canvas for your next question.",
     description:
-      "An AI learning workspace in private beta, with a closed pilot with schoolchildren. The tutor draws and explains on a shared tldraw whiteboard. Learners can sketch, select confusing content, and ask contextual follow-ups grounded in the drawings and conversation. Voice interaction with Sarvam AI is in development.",
+      "Socratica v2 is a Tauri desktop app for learning with an AI tutor. The redesigned workspace pairs a shared tldraw whiteboard with a lesson conversation and an outline. Learners can sketch, select parts of a diagram, and ask follow-up questions while keeping the visual context in view.",
     repoUrl: "https://github.com/yash-dot-com/socratica-prototype",
     liveUrl: "https://socratica-v0.vercel.app",
-    youtubeVideos: [{ id: "vfS7j0MxGgc", title: "Socratica · project demo" }],
+    youtubeVideos: [
+      { id: "vfS7j0MxGgc", title: "Socratica · web prototype demo" },
+    ],
     technologies: [
+      "Tauri",
       "TypeScript",
       "React",
       "tldraw",
@@ -66,8 +69,7 @@ export const projects: Project[] = [
       "shadcn/ui",
       "Sarvam AI (in progress)",
     ],
-    previewImage:
-      "/projects/socratica/socratica-demo-screenshot-important.webp",
+    previewImage: "/projects/socratica/socratica-v2-kubernetes.webp",
     media: [],
   },
   {

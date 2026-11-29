@@ -95,7 +95,7 @@ export function getLinkPreview(href: string): LinkPreview {
         project.slug === "pramanik"
           ? "3rd place at the OpenAI DevDay Community Hackathon, Pune."
           : project.slug === "socratica"
-            ? "I’m testing Socratica in private beta."
+            ? "Socratica v2 pairs a shared whiteboard with guided lessons in a Tauri desktop app."
             : project.slug === "qa-agent"
               ? "Top 5 at FlytBase’s Tireless Hand Challenge."
               : "Explore my project and the systems behind it.",

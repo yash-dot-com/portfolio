@@ -31,9 +31,9 @@ export const recent = [
   },
   {
     title: "Socratica",
-    kind: "project · private beta",
+    kind: "project · desktop app",
     description:
-      "An AI learning workspace where the tutor draws and explains on a shared whiteboard.",
+      "Socratica v2 brings a redesigned whiteboard and AI-guided lessons to a Tauri desktop app.",
     href: "/projects/socratica",
   },
   {

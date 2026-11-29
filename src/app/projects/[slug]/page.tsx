@@ -48,14 +48,17 @@ export default async function ProjectPage({ params }: Props) {
         {project.liveUrl && (
           <Button asChild variant="outline">
             <Link href={project.liveUrl} target="_blank" rel="noreferrer">
-              Visit live project
+              {slug === "socratica"
+                ? "Visit web prototype"
+                : "Visit live project"}
             </Link>
           </Button>
         )}
         {project.repoUrl && (
           <Button asChild variant="ghost">
             <Link href={project.repoUrl} target="_blank" rel="noreferrer">
-              <Star size={15} aria-hidden="true" /> GitHub{" "}
+              <Star size={15} aria-hidden="true" />{" "}
+              {slug === "socratica" ? "Prototype on GitHub" : "GitHub"}
             </Link>
           </Button>
         )}

@@ -3,12 +3,13 @@
 import { Moon, Sun } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { HomeSectionMenu } from "@/components/home-section-menu";
 import { PageLink as Link } from "@/components/page-link";
 import { Button } from "@/components/ui/button";
 
 const navigation = [
   { href: "/", label: "home" },
-  { href: "/blogs", label: "journal" },
+  { href: "/blogs", label: "writing" },
 ];
 
 export function SiteHeader() {
@@ -105,8 +106,30 @@ export function SiteHeader() {
     );
   }
 
+  const onHome = pathname === "/";
+  const hideDesktopNav = onHome || pathname === "/blogs";
+  const themeToggle = (
+    <Button
+      variant="ghost"
+      size="icon"
+      type="button"
+      className="theme-toggle"
+      onClick={toggleTheme}
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      title={dark ? "Switch to light mode" : "Switch to dark mode"}
+    >
+      <span className="theme-toggle-icon" aria-hidden="true">
+        <Sun className="theme-sun" size={15} />
+        <Moon className="theme-moon" size={15} />
+      </span>
+    </Button>
+  );
+
   return (
-    <header className="site-header">
+    <header
+      className="site-header"
+      data-hide-desktop-nav={hideDesktopNav || undefined}
+    >
       <nav className="site-nav" aria-label="Primary navigation">
         {navigation.map((item, index) => (
           <Link
@@ -141,21 +164,9 @@ export function SiteHeader() {
         >
           linkedin
         </Link>
-        <Button
-          variant="ghost"
-          size="icon"
-          type="button"
-          className="theme-toggle"
-          onClick={toggleTheme}
-          aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-          title={dark ? "Switch to light mode" : "Switch to dark mode"}
-        >
-          <span className="theme-toggle-icon" aria-hidden="true">
-            <Sun className="theme-sun" size={15} />
-            <Moon className="theme-moon" size={15} />
-          </span>
-        </Button>
+        {themeToggle}
       </nav>
+      {onHome && <HomeSectionMenu />}
     </header>
   );
 }

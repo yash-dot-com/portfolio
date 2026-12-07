@@ -1,18 +1,21 @@
 import { ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
 import { BlogPostList } from "@/components/blog-post-list";
-import { NotebookFooter } from "@/components/notebook";
+import { BackLink, NotebookFooter } from "@/components/notebook";
 import { upcomingJournalTopics } from "@/lib/posts";
 
 export const metadata: Metadata = {
-  title: "Journal · Yash Sonalekar",
+  title: "Writing · Yash Sonalekar",
 };
 
 export default function BlogsPage() {
   return (
     <main className="notebook-page notebook-width notes-page">
       <header className="notebook-page-heading">
-        <h1>journal</h1>
+        <div className="detail-toolbar">
+          <BackLink href="/#blog" label="Back to writing on Home" />
+        </div>
+        <h1>writing</h1>
         <p>
           Personal notes on what I’m building, learning, and thinking about.
         </p>

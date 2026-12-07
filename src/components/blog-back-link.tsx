@@ -8,7 +8,7 @@ function ArticleBackLink({ homeSection }: { homeSection?: "blog" | "recent" }) {
   return (
     <AnimatedBackLink
       href={homeSection ? `/#${homeSection}` : "/blogs"}
-      label={homeSection ? "Back to home" : "Back to journal"}
+      label={homeSection ? "Back to home" : "Back to writing"}
     />
   );
 }

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ArchiveLink } from "@/components/archive-link";
 import { BlogPostList } from "@/components/blog-post-list";
 import { ContactLinks } from "@/components/contact-links";
 import { MilestonePreview } from "@/components/milestone-preview";
@@ -15,7 +16,11 @@ import socraticaIcon from "../../public/projects/socratica/icon-small.webp";
 export default function HomePage() {
   return (
     <main className="notebook-home notebook-width">
-      <section className="index-section" aria-labelledby="about-heading">
+      <section
+        className="index-section"
+        id="about"
+        aria-labelledby="about-heading"
+      >
         <header className="about-header">
           <h1 id="about-heading">about</h1>
           <ContactLinks />
@@ -93,8 +98,9 @@ export default function HomePage() {
         id="blog"
         aria-labelledby="blog-heading"
       >
-        <h2 id="blog-heading">journal</h2>
+        <h2 id="blog-heading">writing</h2>
         <BlogPostList fromHome />
+        <ArchiveLink href="/blogs">All writing</ArchiveLink>
       </section>
       <section
         className="index-section"

@@ -3,6 +3,7 @@
   --background: #fff;
   --foreground: #202020;
   --muted-foreground: #6b6b6b;
+  --row-foreground: color-mix(in srgb, var(--foreground) 68%, var(--muted-foreground));
   --card: #f8f8f8;
   --card-foreground: #202020;
   --muted: #f4f4f4;
@@ -396,6 +397,14 @@ body {
   font-size: var(--type-item);
   line-height: 1.5;
   letter-spacing: -0.02em;
+}
+.compact-recents .recent-entry > strong,
+.work-name,
+.milestone-preview-trigger > span:first-child,
+.note-row > span:first-child,
+.journal-topic summary h3,
+.event-name {
+  color: var(--row-foreground);
 }
 .row-rule {
   height: 1px;

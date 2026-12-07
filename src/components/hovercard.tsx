@@ -31,12 +31,12 @@ export function ParticipationSection({
         >
           <AccordionTrigger className="event-expand">
             <span className="event-name">{event.eventName}</span>
+            <span className="row-rule" aria-hidden="true" />
             {event.result && (
               <Badge variant="secondary" className="event-result">
                 {event.result}
               </Badge>
             )}
-            {!event.result && <span className="event-result-spacer" aria-hidden="true" />}
             <span className="sr-only">Show details</span>
           </AccordionTrigger>
           <AccordionContent className="event-details">

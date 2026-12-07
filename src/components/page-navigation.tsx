@@ -11,6 +11,7 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
+import { syncViewportScrollEdges } from "./scroll-edges";
 
 type SelectionOrigin = {
   entryId: string;
@@ -101,6 +102,7 @@ function restoreScroll(position: number) {
   const smoother = ScrollSmoother.get();
   if (smoother) smoother.scrollTop(top);
   else window.scrollTo({ top, behavior: "instant" });
+  syncViewportScrollEdges();
 }
 
 function anchorPosition(url: URL) {

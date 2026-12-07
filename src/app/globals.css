@@ -1584,13 +1584,16 @@ button:focus-visible,
   left: 0;
   right: 0;
   height: 128px;
+  transition: none;
 }
 .scroll-edges-vertical .scroll-edge-start {
   top: 0;
+  opacity: var(--scroll-start-opacity, 0);
   --fade-direction: to bottom;
 }
 .scroll-edges-vertical .scroll-edge-end {
   bottom: 0;
+  opacity: var(--scroll-end-opacity, 0);
   --fade-direction: to top;
 }
 .scroll-edge > span:nth-child(1) {

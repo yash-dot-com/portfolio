@@ -3,7 +3,6 @@ import { Geist_Mono, Handjet, Inter } from "next/font/google";
 import "./globals.css";
 import "./notebook.css";
 import { PageNavigation } from "@/components/page-navigation";
-import { ScrollEdges } from "@/components/scroll-edges";
 import { SiteHeader } from "@/components/site-header";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { cn } from "@/lib/utils";
@@ -65,7 +64,6 @@ export default function RootLayout({
         <PageNavigation>
           <SiteHeader />
           <SmoothScroll>{children}</SmoothScroll>
-          <ScrollEdges />
         </PageNavigation>
       </body>
     </html>

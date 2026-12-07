@@ -4,6 +4,7 @@ import { gsap } from "gsap";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { ScrollEdges, syncViewportScrollEdges } from "./scroll-edges";
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
@@ -23,6 +24,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
           smoothTouch: false,
           effects: false,
           normalizeScroll: false,
+          onUpdate: syncViewportScrollEdges,
         });
         return () => smoother.kill();
       },
@@ -35,6 +37,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       <div ref={content} id="main-content" className="site-content">
         {children}
       </div>
+      <ScrollEdges />
     </div>
   );
 }

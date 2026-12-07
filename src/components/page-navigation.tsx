@@ -2,7 +2,7 @@
 
 import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   createContext,
   type ReactNode,
@@ -12,21 +12,43 @@ import {
   useRef,
 } from "react";
 
+type SelectionOrigin = {
+  entryId: string;
+  sectionId: string;
+  href: string;
+  linkIndex?: number;
+  top?: number;
+};
+
 type PageEntry = {
   id: string;
   href: string;
   previousId?: string;
   position?: number;
+  origin?: SelectionOrigin;
 };
 
 type Navigation = {
   destination: string;
+  direction?: SlideDirection;
   previousId?: string;
   position?: number;
+  origin?: SelectionOrigin;
 };
 
+type SlideDirection = "forward" | "back";
+
+type RouteSlide = {
+  transition: ViewTransition;
+  complete: () => void;
+  awaitingPopState: boolean;
+};
+
+const slideWaitLimit = 450;
+const slideEasing = "cubic-bezier(0.32, 0.02, 0.27, 1)";
+
 export const PageNavigationContext = createContext<
-  ((destination: URL, back: boolean, replace: boolean) => boolean) | null
+  ((link: HTMLAnchorElement, back: boolean, replace: boolean) => boolean) | null
 >(null);
 
 function pageKey(url: URL) {
@@ -93,6 +115,19 @@ function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+function matchingLinks(section: Element, href: string) {
+  return Array.from(
+    section.querySelectorAll<HTMLAnchorElement>("a[href]"),
+  ).filter((link) => link.href === href);
+}
+
+function findSelection(origin: SelectionOrigin | undefined) {
+  if (!origin) return;
+  const section = document.getElementById(origin.sectionId);
+  if (!section?.closest(".notebook-home")) return;
+  return matchingLinks(section, origin.href)[origin.linkIndex ?? 0];
+}
+
 function PageCommit({ onCommit }: { onCommit: () => void }) {
   const pathname = usePathname();
   const search = useSearchParams();
@@ -103,11 +138,93 @@ function PageCommit({ onCommit }: { onCommit: () => void }) {
 }
 
 export function PageNavigation({ children }: { children: ReactNode }) {
+  const router = useRouter();
   const current = useRef<PageEntry>(undefined);
   const entries = useRef(new Map<string, PageEntry>());
   const positions = useRef(new Map<string, number>());
   const pending = useRef<Navigation>(undefined);
-  const fade = useRef<Animation>(undefined);
+  const fallbackSlide = useRef<Animation>(undefined);
+  const slide = useRef<RouteSlide>(undefined);
+  const heldScroll = useRef<{
+    smoother: ScrollSmoother;
+    timer: ReturnType<typeof setTimeout>;
+  }>(undefined);
+
+  const getEntry = useCallback(
+    (id: string) => entries.current.get(id) ?? readScrollSnapshot(id),
+    [],
+  );
+
+  const releaseScroll = useCallback(() => {
+    const held = heldScroll.current;
+    if (!held) return;
+    heldScroll.current = undefined;
+    clearTimeout(held.timer);
+    if (ScrollSmoother.get() === held.smoother) held.smoother.paused(false);
+  }, []);
+
+  const holdScroll = useCallback(() => {
+    const smoother = ScrollSmoother.get();
+    if (!smoother || heldScroll.current || smoother.paused()) return;
+
+    // Keep the visible position fixed while the current view is still on screen.
+    smoother.paused(true);
+    heldScroll.current = { smoother, timer: setTimeout(releaseScroll, 1000) };
+  }, [releaseScroll]);
+
+  const cancelSlide = useCallback(() => {
+    const current = slide.current;
+    slide.current = undefined;
+    if (!current) return;
+    delete document.documentElement.dataset.pageSlide;
+    current.transition.skipTransition();
+    current.complete();
+    releaseScroll();
+  }, [releaseScroll]);
+
+  const startSlide = useCallback(
+    (
+      direction: SlideDirection,
+      update: () => void,
+      awaitingPopState = false,
+    ) => {
+      if (reducedMotion() || !document.startViewTransition) return false;
+
+      let complete = () => {};
+      let timeout: ReturnType<typeof setTimeout> | undefined;
+      document.documentElement.dataset.pageSlide = direction;
+      const committed = new Promise<void>((resolve) => {
+        complete = resolve;
+      });
+      const transition = document.startViewTransition(() => {
+        if (slide.current?.transition !== transition) return;
+
+        // Release the old frame if this navigation needs longer to fetch.
+        timeout = setTimeout(() => {
+          if (slide.current?.transition === transition) cancelSlide();
+        }, slideWaitLimit);
+        update();
+        return committed;
+      });
+      slide.current = { transition, complete, awaitingPopState };
+
+      void transition.updateCallbackDone.then(
+        () => clearTimeout(timeout),
+        () => clearTimeout(timeout),
+      );
+      void transition.ready.catch(() => {});
+      const clear = () => {
+        if (slide.current?.transition === transition) {
+          slide.current = undefined;
+          delete document.documentElement.dataset.pageSlide;
+          releaseScroll();
+        }
+      };
+      void transition.finished.then(clear, clear);
+      return true;
+    },
+    [cancelSlide, releaseScroll],
+  );
 
   const savePosition = useCallback((persist: boolean) => {
     const entry = current.current;
@@ -122,11 +239,15 @@ export function PageNavigation({ children }: { children: ReactNode }) {
     const url = new URL(window.location.href);
     const saved = readEntry();
     const navigation = pending.current;
+    const activeSlide = slide.current;
 
     if (current.current?.href === url.href && current.current.id === saved?.id)
       return;
 
-    const initial = !current.current;
+    releaseScroll();
+
+    const previous = current.current;
+    const initial = !previous;
     const timing = performance.getEntriesByType("navigation")[0] as
       | PerformanceNavigationTiming
       | undefined;
@@ -140,6 +261,7 @@ export function PageNavigation({ children }: { children: ReactNode }) {
             id: `${performance.timeOrigin}:${entries.current.size}`,
             href: url.href,
             previousId: navigation?.previousId,
+            origin: navigation?.origin,
           };
 
     // A reload starts at the top. Other history entries keep their offsets.
@@ -160,95 +282,160 @@ export function PageNavigation({ children }: { children: ReactNode }) {
       return;
     }
 
-    if (!navigation) return;
+    if (!navigation) {
+      activeSlide?.complete();
+      return;
+    }
     const returnPosition =
       navigation.destination === pageKey(url) ? navigation.position : undefined;
+    // Recalculate the scroll range for the incoming content before it is painted.
+    ScrollSmoother.get()?.refresh();
     restoreScroll(entry.position ?? returnPosition ?? anchorPosition(url));
 
-    const surface = document.getElementById("main-content");
-    const opacity = surface ? Number(getComputedStyle(surface).opacity) : 1;
-    fade.current?.cancel();
-    if (surface && !reducedMotion()) {
-      fade.current = surface.animate(
-        [{ opacity: Math.min(opacity, 0.54) }, { opacity: 1 }],
-        {
-          duration: 260,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-        },
-      );
+    const origin =
+      previous?.origin?.entryId === entry.id ? previous.origin : undefined;
+    const target = findSelection(origin);
+    if (target && origin?.top !== undefined) {
+      const drift = target.getBoundingClientRect().top - origin.top;
+      if (Math.abs(drift) > 1) restoreScroll(scrollPosition() + drift);
     }
-  }, []);
-
-  const fadeOut = useCallback(() => {
-    const surface = document.getElementById("main-content");
-    if (!surface || reducedMotion()) return;
-    const opacity = getComputedStyle(surface).opacity;
-    fade.current?.cancel();
-    fade.current = surface.animate(
-      [
-        { opacity },
-        { opacity: 0.68, offset: 0.22 },
-        { opacity: 0.68, offset: 0.62 },
-        { opacity: 1 },
-      ],
-      { duration: 680, easing: "ease-out" },
-    );
-  }, []);
+    if (activeSlide) {
+      holdScroll();
+      activeSlide.complete();
+    } else if (navigation.direction && !reducedMotion()) {
+      fallbackSlide.current = document
+        .querySelector("#main-content > main")
+        ?.animate(
+          [
+            {
+              translate: navigation.direction === "forward" ? "16px" : "-16px",
+            },
+            { translate: "0px" },
+          ],
+          { duration: 280, easing: slideEasing },
+        );
+    }
+  }, [holdScroll, releaseScroll]);
 
   useLayoutEffect(() => {
     const original = window.history.scrollRestoration;
     ScrollTrigger.clearScrollMemory("manual");
 
     const onPopState = () => {
+      if (slide.current?.awaitingPopState)
+        slide.current.awaitingPopState = false;
+      else cancelSlide();
+      fallbackSlide.current?.cancel();
       const previous = current.current;
+      const saved = readEntry();
       const destination = pageKey(new URL(window.location.href));
       savePosition(false);
-      pending.current = { destination };
-
-      if (previous && pageKey(new URL(previous.href)) === destination) {
-        commit();
-      } else {
-        fadeOut();
+      holdScroll();
+      const samePage =
+        previous && pageKey(new URL(previous.href)) === destination;
+      let direction: SlideDirection | undefined;
+      if (!samePage) {
+        direction = "back";
+        // A history jump can skip entries. Check the destination's full chain.
+        for (
+          let id = saved?.previousId;
+          previous && id;
+          id = getEntry(id)?.previousId
+        ) {
+          if (id === previous.id) {
+            direction = "forward";
+            break;
+          }
+        }
       }
+      pending.current = {
+        destination,
+        direction,
+      };
+      if (samePage) commit();
     };
-    const onPageHide = () => savePosition(true);
+    const onPageHide = () => {
+      cancelSlide();
+      fallbackSlide.current?.cancel();
+      savePosition(true);
+      releaseScroll();
+    };
     window.addEventListener("popstate", onPopState);
     window.addEventListener("pagehide", onPageHide);
     return () => {
       window.removeEventListener("popstate", onPopState);
       window.removeEventListener("pagehide", onPageHide);
       ScrollTrigger.clearScrollMemory(original);
-      fade.current?.cancel();
+      fallbackSlide.current?.cancel();
+      cancelSlide();
+      releaseScroll();
     };
-  }, [commit, fadeOut, savePosition]);
+  }, [cancelSlide, commit, getEntry, holdScroll, releaseScroll, savePosition]);
 
   const navigate = useCallback(
-    (url: URL, back: boolean, replace: boolean) => {
+    (link: HTMLAnchorElement, back: boolean, replace: boolean) => {
+      const url = new URL(link.href);
       const destination = pageKey(url);
       if (destination === pageKey(new URL(window.location.href))) return false;
+      cancelSlide();
+      fallbackSlide.current?.cancel();
 
       // A hash-only link can update the URL without re-rendering the route.
       if (current.current?.href !== window.location.href) commit();
       const previous = current.current;
       savePosition(true);
+      holdScroll();
       const parent = previous?.previousId
-        ? (entries.current.get(previous.previousId) ??
-          readScrollSnapshot(previous.previousId))
+        ? getEntry(previous.previousId)
         : undefined;
       if (back && parent && pageKey(new URL(parent.href)) === destination) {
-        window.history.back();
+        if (!startSlide("back", () => window.history.back(), true))
+          window.history.back();
         return true;
       }
 
+      const direction = back ? "back" : "forward";
       pending.current = {
         destination,
+        direction,
         previousId: replace ? previous?.previousId : previous?.id,
         position: back ? positions.current.get(destination) : undefined,
       };
-      fadeOut();
-      return false;
+      const href = `${destination}${url.hash}`;
+      const update = () => {
+        if (replace) router.replace(href, { scroll: false });
+        else router.push(href, { scroll: false });
+      };
+      if (
+        !back &&
+        previous &&
+        link.closest(".notebook-home") &&
+        link.matches(".work-row, .note-row, .recent-entry, .quiet-link")
+      ) {
+        const section = link.closest("section[id]");
+        if (section) {
+          const { top } = link.getBoundingClientRect();
+          pending.current.origin = {
+            entryId: previous.id,
+            sectionId: section.id,
+            href: link.href,
+            linkIndex: matchingLinks(section, link.href).indexOf(link),
+            top,
+          };
+        }
+      }
+
+      return startSlide(direction, update);
     },
-    [commit, fadeOut, savePosition],
+    [
+      cancelSlide,
+      commit,
+      getEntry,
+      holdScroll,
+      router,
+      savePosition,
+      startSlide,
+    ],
   );
 
   return (

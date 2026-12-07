@@ -3,7 +3,6 @@
 import { gsap } from "gsap";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { usePathname } from "next/navigation";
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
@@ -11,9 +10,6 @@ gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 export function SmoothScroll({ children }: { children: ReactNode }) {
   const wrapper = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
-  const pathname = usePathname();
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Recreate the smoother when route content changes.
   useLayoutEffect(() => {
     const media = gsap.matchMedia();
     media.add(
@@ -28,21 +24,11 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
           effects: false,
           normalizeScroll: false,
         });
-        let frame = 0;
-        const observer = new ResizeObserver(() => {
-          cancelAnimationFrame(frame);
-          frame = requestAnimationFrame(() => ScrollTrigger.refresh());
-        });
-        observer.observe(content.current);
-        return () => {
-          observer.disconnect();
-          cancelAnimationFrame(frame);
-          smoother.kill();
-        };
+        return () => smoother.kill();
       },
     );
     return () => media.revert();
-  }, [pathname]);
+  }, []);
 
   return (
     <div ref={wrapper} className="smooth-wrapper">

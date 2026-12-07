@@ -15,7 +15,7 @@ export function PageLink({
 }: ComponentProps<typeof Link> & { returnToPrevious?: boolean }) {
   const navigate = useContext(PageNavigationContext);
   const pathname = usePathname();
-  const clickedHref = useRef<string>(undefined);
+  const clickedLink = useRef<HTMLAnchorElement>(null);
   const linkPath =
     typeof href === "string" ? href.split(/[?#]/, 1)[0] : href.pathname;
 
@@ -25,7 +25,7 @@ export function PageLink({
       href={href}
       scroll={navigate && linkPath && linkPath !== pathname ? false : scroll}
       onClick={(event) => {
-        clickedHref.current = event.currentTarget.href;
+        clickedLink.current = event.currentTarget;
         onClick?.(event);
       }}
       onNavigate={(event) => {
@@ -36,10 +36,10 @@ export function PageLink({
             event.preventDefault();
           },
         });
-        if (prevented || !clickedHref.current) return;
+        if (prevented || !clickedLink.current) return;
         if (
           navigate?.(
-            new URL(clickedHref.current),
+            clickedLink.current,
             returnToPrevious,
             props.replace ?? false,
           )

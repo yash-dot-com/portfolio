@@ -1,83 +1,67 @@
-import { internshipRoles } from "@/lib/opportunities";
+import type { StaticImageData } from "next/image";
 import { posts } from "@/lib/posts";
 import { projects } from "@/lib/projects";
 import { recent } from "@/lib/recent";
+import openAiDevDayPreview from "../../public/recent/previews/openai-devday.webp";
 
 type LinkPreview = {
-  title: string;
   description: string;
-  destination: string;
-  image?: string;
-  points?: string[];
-  links?: { label: string; href: string }[];
+  image?: StaticImageData | string;
 };
 
-const pages: Record<string, Omit<LinkPreview, "destination">> = {
+const pages: Record<string, LinkPreview> = {
   "/": {
-    title: "Yash Sonalekar",
     description: "Backend engineering, cloud, DevOps, and agentic systems.",
   },
-  "/work": {
-    title: "Work",
-    description:
-      "My projects and milestones, from backends to autonomous agents.",
+  "/#projects": {
+    description: "My projects, from backends to autonomous agents.",
   },
   contact: {
-    title: "Let’s talk",
-    description: "Reach me wherever works for you.",
-    links: [
-      {
-        label: "Email · ysonalekar02@gmail.com",
-        href: "mailto:ysonalekar02@gmail.com",
-      },
-      { label: "X · @hyperionXCF", href: "https://x.com/hyperionXCF" },
-      {
-        label: "LinkedIn · yash-sonalekar",
-        href: "https://www.linkedin.com/in/yash-sonalekar/",
-      },
-    ],
+    description: "Email me about internships, projects, or collaborations.",
   },
   internships: {
-    title: "Summer 2027",
-    description: "Roles I’m open to:",
-    points: internshipRoles,
+    description:
+      "Open to summer 2027 internships in engineering, AI, design, and GTM.",
   },
   "https://lnkd.in/p/d_7n_Xeh": {
-    title: "Pramanik · 3rd place",
     description: "My post about the OpenAI DevDay Community Hackathon, Pune.",
-    image: "/recent/openai-devday.png",
+    image: openAiDevDayPreview,
   },
   "https://lnkd.in/p/d9mDw3Zn": {
-    title: "Autonomous QA agent · Top 5",
     description: "My post about FlytBase’s Tireless Hand Challenge.",
   },
-  "/work#wins": {
-    title: "Wins & milestones",
+  "/#wins": {
     description:
       "3rd place at the OpenAI DevDay Community Hackathon and Top 5 at FlytBase.",
   },
   "/projects/qa-agent": {
-    title: "Autonomous QA agent",
     description:
       "A hackathon prototype that explores user flows and gathers network, API, and visual evidence.",
   },
   "/blogs": {
-    title: "Blog",
     description: "A few notes on what I’m learning and building.",
   },
   "/events": {
-    title: "Hackathons & events",
     description:
       "Projects built with other people, recent wins, and lessons outside the editor.",
   },
   "/hello-world": {
-    title: "Hello World",
     description: "The first entry in my notebook. More writing is on the way.",
   },
 };
 
+const projectDescriptions: Record<string, string> = {
+  pramanik:
+    "A voice agent that follows up on civic complaints. Third place at OpenAI DevDay Pune.",
+  socratica: "An AI tutor that draws and explains on a shared whiteboard.",
+  "crawl-io": "A distributed web crawler on AWS, provisioned with Terraform.",
+  "qa-agent":
+    "An autonomous QA agent that tests user flows and captures evidence.",
+};
+
 export function getLinkPreview(href: string): LinkPreview {
-  const normalized = href === "/projects" ? "/work" : href;
+  const normalized =
+    href === "/projects" || href === "/work" ? "/#projects" : href;
   const project = projects.find(
     (item) =>
       normalized === `/projects/${item.slug}` ||
@@ -90,18 +74,7 @@ export function getLinkPreview(href: string): LinkPreview {
   if (project) {
     const video = project.youtubeVideos?.[0];
     return {
-      title: project.name,
-      description:
-        project.slug === "pramanik"
-          ? "3rd place at the OpenAI DevDay Community Hackathon, Pune."
-          : project.slug === "socratica"
-            ? "Socratica v2 pairs a shared whiteboard with guided lessons in a Tauri desktop app."
-            : project.slug === "qa-agent"
-              ? "Top 5 at FlytBase’s Tireless Hand Challenge."
-              : "Explore my project and the systems behind it.",
-      destination: href.startsWith("http")
-        ? new URL(href).hostname
-        : `work / ${project.slug}`,
+      description: projectDescriptions[project.slug] ?? project.tagline,
       image:
         project.previewImage ??
         (video
@@ -111,66 +84,34 @@ export function getLinkPreview(href: string): LinkPreview {
             : undefined),
     };
   }
-  if (pages[normalized])
-    return {
-      ...pages[normalized],
-      destination: normalized.startsWith("https://lnkd.in/")
-        ? "linkedin.com"
-        : normalized === "/"
-          ? "home"
-          : normalized.replace(/^\//, "").replace("#", " / "),
-    };
-  const post = posts.find((item) => href === `/blogs/${item.slug}`);
-  if (post)
-    return {
-      title: post.title,
-      description: post.summary,
-      destination: `notes / ${post.kind}`,
-      image: post.image,
-    };
+  if (pages[normalized]) return pages[normalized];
   const recentItem = recent.find(
     (item) => (item.previewKey ?? item.href) === href,
   );
   if (recentItem)
     return {
-      title: recentItem.title,
       description: recentItem.description,
-      destination: recentItem.kind,
       image: recentItem.image,
     };
-  if (href.startsWith("mailto:"))
+  const post = posts.find((item) => href === `/blogs/${item.slug}`);
+  if (post)
     return {
-      title: "Email me",
-      description:
-        "Get in touch with me about internships, backend engineering, or a project we could build together.",
-      destination: href.slice(7),
+      description: post.summary,
+      image: post.image,
     };
+  if (href.startsWith("mailto:")) return pages.contact;
   if (href.includes("github.com/yash-dot-com"))
-    return {
-      title: "Yash on GitHub",
-      description:
-        "Follow me on GitHub, explore my projects, and fork anything you’d like to build on.",
-      destination: "github.com/yash-dot-com",
-    };
+    return { description: "Explore my code and open-source work." };
   if (href.includes("linkedin.com/in/yash-sonalekar"))
-    return {
-      title: "Let’s talk",
-      description:
-        "Follow me on LinkedIn or send a connection request. I’m usually quick to reply.",
-      destination: "linkedin.com/in/yash-sonalekar",
-    };
-  if (href.startsWith("https://") || href.startsWith("http://")) {
-    const url = new URL(href);
-    return {
-      title: url.hostname,
-      description: "Open this link in a new tab.",
-      destination: url.hostname,
-    };
-  }
-  return {
-    title: "Explore the notebook",
-    description:
-      "More about the work, experiments, and ideas behind this link.",
-    destination: href,
-  };
+    return { description: "Connect with me on LinkedIn." };
+  if (href.startsWith("https://") || href.startsWith("http://"))
+    return { description: "Open this link in a new tab." };
+  return { description: "More about my work and experiments." };
+}
+
+export function getPreviewThumbnails(keys: string[]) {
+  return keys.flatMap((key) => {
+    const { image } = getLinkPreview(key);
+    return image && typeof image !== "string" ? [image.src] : [];
+  });
 }

@@ -1,3 +1,5 @@
+import dockerPreview from "../../public/recent/previews/docker-kubernetes.webp";
+
 export const posts = [
   {
     slug: "docker-kubernetes-sessions",
@@ -5,7 +7,7 @@ export const posts = [
     summary:
       "Two one-hour hands-on sessions at my college, and what teaching them helped me understand about cloud engineering.",
     kind: "session notes",
-    image: "/recent/docker-kubernetes.png",
+    image: dockerPreview,
     date: "2026-11-03",
     displayDate: "Nov 3, 2026",
     document: "/documents/docker-kubernetes-sessions.pdf",

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { ScrollEdges } from "@/components/scroll-edges";
 import { useGalleryScroll } from "@/components/use-gallery-scroll";
+import { VideoPlayer } from "@/components/video-player";
 import type { ProjectMedia as Media } from "@/lib/projects";
 
 export function ProjectMedia({ media }: { media: Media[] }) {
@@ -72,26 +73,12 @@ export function ProjectMedia({ media }: { media: Media[] }) {
           {media.map((item) => (
             <figure key={item.src}>
               {item.type === "video" ? (
-                // biome-ignore lint/a11y/useMediaCaption: The optional caption track is rendered when supplied in project data.
-                <video
-                  controls
-                  playsInline
-                  preload="metadata"
+                <VideoPlayer
+                  src={item.src}
                   poster={item.poster}
-                  aria-label={item.alt}
-                >
-                  <source src={item.src} />
-                  {item.captionsSrc && (
-                    <track
-                      kind="captions"
-                      src={item.captionsSrc}
-                      srcLang="en"
-                      label="English"
-                    />
-                  )}
-                  Your browser does not support embedded video.{" "}
-                  <a href={item.src}>Open video</a>.
-                </video>
+                  title={item.alt}
+                  captionsSrc={item.captionsSrc}
+                />
               ) : (
                 <Image
                   src={item.src}

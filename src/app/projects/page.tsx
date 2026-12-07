@@ -1,6 +1,5 @@
-import type { Metadata } from "next";
-import { WorkIndex } from "@/components/work-index";
-export const metadata: Metadata = { title: "Projects · Yash Sonalekar" };
+import { redirect } from "next/navigation";
+
 export default function ProjectsPage() {
-  return <WorkIndex />;
+  redirect("/#projects");
 }

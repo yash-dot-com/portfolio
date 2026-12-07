@@ -17,32 +17,12 @@ import socraticaWaitlist from "../../public/projects/socratica/socratica-waitlis
 type Story = {
   title: string;
   points: string[];
-  images?: { image: StaticImageData; alt: string; caption: string }[];
-};
-export const projectHighlights: Record<string, string[]> = {
-  "qa-agent": [
-    "An autonomous end-to-end QA hackathon prototype.",
-    "Explores user flows and investigates whether an application actually works.",
-    "Collects network, API, and visual evidence for coding-agent handoffs.",
-    "Top 5 at FlytBase’s Tireless Hand Challenge.",
-  ],
-  pramanik: [
-    "An autonomous civic accountability hackathon prototype.",
-    "Three parallel agents and a coordinator plan actions from public complaints.",
-    "Multilingual voice calls, persistent case context, and database-backed follow-ups.",
-    "3rd place at the OpenAI DevDay Community Hackathon, Pune.",
-  ],
-  socratica: [
-    "Socratica v2 is a Tauri desktop app with a redesigned learning workspace.",
-    "The AI tutor draws on a shared whiteboard while you work through a lesson in chat.",
-    "Select parts of a diagram to ask follow-up questions and use the lesson outline to track your progress.",
-  ],
-  "crawl-io": [
-    "Distributed web crawling for LLM training, RAG, and search datasets.",
-    "Decoupled AWS services for scheduling, crawling, URL discovery, and storage.",
-    "Reproducible deployments through Terraform.",
-    "URL deduplication, crawl limits, filtering, and robots.txt compliance.",
-  ],
+  images?: {
+    title: string;
+    image: StaticImageData;
+    alt: string;
+    caption: string;
+  }[];
 };
 export const projectStories: Record<string, Story[]> = {
   "qa-agent": [
@@ -74,15 +54,18 @@ export const projectStories: Record<string, Story[]> = {
       points: [
         "Group related complaints, resident reports, and photos.",
         "Keep conversations, commitments, and next steps in one case history.",
+        "Three parallel agents and a coordinator plan case actions. Case-scoped checks and Zod validate their outputs.",
       ],
       images: [
         {
+          title: "Reported issues on the map",
           image: pramanikMap,
           alt: "Pramanik map dashboard showing civic issues and geographic clusters",
           caption:
             "The map brings reported issues and their locations together.",
         },
         {
+          title: "Track progress across cases",
           image: pramanikIssues,
           alt: "Pramanik issues dashboard with case cards and status filters",
           caption:
@@ -99,6 +82,7 @@ export const projectStories: Record<string, Story[]> = {
       ],
       images: [
         {
+          title: "Follow up from the case history",
           image: pramanikCase,
           alt: "Detailed Pramanik civic issue view with report, timeline, and follow-up action",
           caption:
@@ -114,93 +98,18 @@ export const projectStories: Record<string, Story[]> = {
       ],
       images: [
         {
+          title: "Where residents report a problem",
           image: pramanikHome,
           alt: "Pramanik landing page introducing the autonomous accountability office",
           caption:
             "The public entry point: report an issue and follow its progress.",
         },
         {
+          title: "Tools for voice and case planning",
           image: pramanikStack,
           alt: "Pramanik technology section describing its agents and voice services",
           caption:
             "The stack behind case planning, voice calls, and follow-ups.",
-        },
-      ],
-    },
-  ],
-  socratica: [
-    {
-      title: "Socratica v2 desktop workspace",
-      points: [
-        "The redesigned layout puts the whiteboard and lesson conversation side by side.",
-        "Replay a completed lesson or read the tutor’s response aloud.",
-      ],
-      images: [
-        {
-          image: socraticaV2Kubernetes,
-          alt: "Socratica v2 desktop app with a Kubernetes diagram beside a completed lesson outline",
-          caption:
-            "A Kubernetes lesson pairs the cluster diagram with a progress checklist and a review question.",
-        },
-        {
-          image: socraticaV2AwsVpc,
-          alt: "Socratica v2 desktop app with an AWS VPC diagram beside a conversation about subnets and gateways",
-          caption:
-            "An AWS VPC diagram stays visible while the tutor walks through public and private subnets, gateways, and routing.",
-        },
-      ],
-    },
-    {
-      title: "The original web prototype",
-      points: [
-        "The tutor draws and explains alongside the learner.",
-        "Keep drawings and conversation together for contextual follow-ups.",
-      ],
-      images: [
-        {
-          image: socraticaDemo,
-          alt: "Socratica shared whiteboard with math explanations, diagrams, and conversation",
-          caption:
-            "The shared canvas pairs a conversation with visual explanations.",
-        },
-      ],
-    },
-    {
-      title: "Starting a session in the prototype",
-      points: [
-        "Begin a session with a question or a sketch.",
-        "Explore graphs, geometry, and visual explanations.",
-        "The prototype explored voice interaction.",
-      ],
-      images: [
-        {
-          image: socraticaSession,
-          alt: "Socratica new-session screen with a question input",
-          caption: "A quiet starting point for a new question.",
-        },
-        {
-          image: socraticaFeatures,
-          alt: "Socratica feature cards for interactive graphs, geometry, and voice",
-          caption: "The feature overview introduces the workspace’s direction.",
-        },
-      ],
-    },
-    {
-      title: "The web prototype’s private beta",
-      points: [
-        "A closed pilot with schoolchildren.",
-        "An invitation flow for people interested in trying the workspace.",
-      ],
-      images: [
-        {
-          image: socraticaHome,
-          alt: "Socratica blue landing page with a whiteboard preview",
-          caption: "The landing page introduces learning through drawing.",
-        },
-        {
-          image: socraticaWaitlist,
-          alt: "Socratica waitlist invitation form",
-          caption: "The waitlist collects interest in the private beta.",
         },
       ],
     },
@@ -214,6 +123,7 @@ export const projectStories: Record<string, Story[]> = {
       ],
       images: [
         {
+          title: "How a crawl fans out",
           image: crawlFanout,
           alt: "Crawl.io fan-out architecture with EC2 coordinators, an SQS work queue, parallel Lambda workers, and storage in S3 and RDS",
           caption:
@@ -225,11 +135,13 @@ export const projectStories: Record<string, Story[]> = {
       title: "From a URL to a dataset",
       points: [
         "Load crawl configuration and normalize, validate, and deduplicate URLs in the coordinator.",
+        "Apply crawl limits and filters, and respect robots.txt rules.",
         "Fetch pages, parse content, and extract links in parallel Lambda workers.",
         "Send discovered links back to the coordinator and processed results to a separate storage worker.",
       ],
       images: [
         {
+          title: "From a URL to a dataset",
           image: crawlArchitecture,
           alt: "Crawl.io workflow from the CLI and configuration loader through the EC2 coordinator, SQS work, discovery and result queues, Lambda workers, RDS, and S3",
           caption:
@@ -246,3 +158,53 @@ export const projectStories: Record<string, Story[]> = {
     },
   ],
 };
+
+export const socraticaWalkthrough = [
+  {
+    title: "A whiteboard beside the lesson",
+    image: socraticaV2AwsVpc,
+    alt: "Socratica desktop workspace with an AWS VPC diagram beside the tutor conversation",
+    caption:
+      "The tutor explains how traffic moves through an AWS VPC while the diagram stays in view on the tldraw canvas.",
+  },
+  {
+    title: "Pick up where you left off",
+    image: socraticaV2Kubernetes,
+    alt: "Kubernetes diagram beside the outline of a completed Socratica lesson",
+    caption:
+      "The lesson outline tracks what you’ve covered. You can replay a lesson or listen to the tutor’s replies.",
+  },
+  {
+    title: "How the web prototype started",
+    image: socraticaDemo,
+    alt: "The original Socratica whiteboard with geometry diagrams and a conversation about the volume of a sphere",
+    caption:
+      "The prototype put sketches and conversation on one screen, so learners could ask about a specific part of a drawing.",
+  },
+  {
+    title: "Start with a question",
+    image: socraticaSession,
+    alt: "The Socratica web prototype’s new-session screen with a question input",
+    caption: "A new session starts with a question or a sketch.",
+  },
+  {
+    title: "Exploring ways to teach",
+    image: socraticaFeatures,
+    alt: "The web prototype’s feature cards for interactive graphs, geometry, and voice",
+    caption:
+      "The prototype explored interactive graphs, geometry, and voice as ways to work through a question.",
+  },
+  {
+    title: "Introducing the web prototype",
+    image: socraticaHome,
+    alt: "The original Socratica landing page with a whiteboard preview",
+    caption:
+      "The landing page showed what it looks like to learn with a tutor that draws.",
+  },
+  {
+    title: "Joining the private beta",
+    image: socraticaWaitlist,
+    alt: "The Socratica waitlist invitation form",
+    caption: "Learners could request an invitation to try the web prototype.",
+  },
+] as const;

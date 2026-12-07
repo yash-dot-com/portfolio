@@ -1,6 +1,6 @@
+import { BlogPostList } from "@/components/blog-post-list";
 import { NotebookFooter } from "@/components/notebook";
-import { PreviewLink as Link } from "@/components/preview-link";
-import { posts } from "@/lib/posts";
+
 export default function BlogsPage() {
   return (
     <main className="notebook-page notebook-width notes-page">
@@ -8,23 +8,8 @@ export default function BlogsPage() {
         <h1>blog</h1>
         <p>Things I’m learning, building, and figuring out.</p>
       </header>
-      <section className="notes-list" aria-label="Blog posts">
-        {posts.map((post) => (
-          <Link
-            href={`/blogs/${post.slug}`}
-            className="note-row"
-            key={post.slug}
-          >
-            <span>{post.title}</span>
-            <span className="row-rule" aria-hidden="true" />
-            <time dateTime={post.date}>{post.displayDate}</time>
-          </Link>
-        ))}
-        <Link href="/hello-world" className="note-row">
-          <span>Hello World!</span>
-          <span className="row-rule" aria-hidden="true" />
-          <time dateTime="2026-06-26">Jun 26, 2026</time>
-        </Link>
+      <section aria-label="Blog posts">
+        <BlogPostList />
       </section>
       <NotebookFooter />
     </main>

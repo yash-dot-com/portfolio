@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Inter } from "next/font/google";
+import { Geist_Mono, Handjet, Inter } from "next/font/google";
 import "./globals.css";
 import "./notebook.css";
+import { PageNavigation } from "@/components/page-navigation";
 import { ScrollEdges } from "@/components/scroll-edges";
 import { SiteHeader } from "@/components/site-header";
 import { SmoothScroll } from "@/components/smooth-scroll";
@@ -15,6 +16,13 @@ const geistSans = Inter({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+const handjet = Handjet({
+  variable: "--font-handjet",
+  subsets: ["latin"],
+  weight: "variable",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -37,6 +45,7 @@ export default function RootLayout({
         "antialiased",
         geistSans.variable,
         geistMono.variable,
+        handjet.variable,
         "font-sans",
       )}
     >
@@ -52,9 +61,11 @@ export default function RootLayout({
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>
-        <SiteHeader />
-        <SmoothScroll>{children}</SmoothScroll>
-        <ScrollEdges />
+        <PageNavigation>
+          <SiteHeader />
+          <SmoothScroll>{children}</SmoothScroll>
+          <ScrollEdges />
+        </PageNavigation>
       </body>
     </html>
   );

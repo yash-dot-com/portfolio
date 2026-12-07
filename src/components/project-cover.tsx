@@ -1,47 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
-import type { Project, ProjectMedia } from "@/lib/projects";
-
-function VideoCover({ media }: { media: ProjectMedia }) {
-  const video = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const element = video.current;
-    if (!element) return;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let visible = false;
-    const sync = () => {
-      if (visible && !motion.matches) void element.play().catch(() => {});
-      else element.pause();
-    };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
-    });
-    observer.observe(element);
-    motion.addEventListener("change", sync);
-    return () => {
-      observer.disconnect();
-      motion.removeEventListener("change", sync);
-      element.pause();
-    };
-  }, []);
-
-  return (
-    <video
-      ref={video}
-      muted
-      loop
-      playsInline
-      preload="metadata"
-      poster={media.poster}
-      aria-label={media.alt}
-    >
-      <source src={media.src} />
-    </video>
-  );
-}
+import { VideoPlayer } from "@/components/video-player";
+import type { Project } from "@/lib/projects";
 
 export function ProjectCover({ project }: { project: Project }) {
   if (project.cover?.type === "image") {
@@ -65,7 +26,12 @@ export function ProjectCover({ project }: { project: Project }) {
   if (project.cover?.type === "video") {
     return (
       <div className="project-cover media-cover">
-        <VideoCover media={project.cover} />
+        <VideoPlayer
+          src={project.cover.src}
+          poster={project.cover.poster}
+          title={project.cover.alt}
+          captionsSrc={project.cover.captionsSrc}
+        />
       </div>
     );
   }

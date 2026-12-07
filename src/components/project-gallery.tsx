@@ -1,8 +1,8 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { PageLink as Link } from "@/components/page-link";
 import { ProjectCover } from "@/components/project-cover";
 import { ScrollEdges } from "@/components/scroll-edges";
 import { useGalleryScroll } from "@/components/use-gallery-scroll";

@@ -1,7 +1,8 @@
+import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { BlogArticleHeader } from "@/components/blog-article-header";
 import { NotebookFooter } from "@/components/notebook";
-import { PreviewLink } from "@/components/preview-link";
 import { Button } from "@/components/ui/button";
 import { posts } from "@/lib/posts";
 
@@ -20,16 +21,36 @@ export default async function PostPage({ params }: Props) {
   const { slug } = await params;
   const post = posts.find((item) => item.slug === slug);
   if (!post) notFound();
+  const documentDetails = `${post.documentTitle} (${post.documentSize})`;
   return (
-    <main className="notebook-page notebook-width notes-page">
-      <header className="notebook-page-heading">
-        <PreviewLink href="/blogs" className="blog-index-link">
-          blog
-        </PreviewLink>
-        <h1>{post.title}</h1>
-        <p>{post.introduction}</p>
-      </header>
-      <article>
+    <main className="notebook-page notebook-width blog-article-page">
+      <BlogArticleHeader
+        title={post.title}
+        date={post.date}
+        displayDate={post.displayDate}
+        introduction={post.introduction}
+        action={
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="rounded-full font-normal"
+          >
+            <a
+              href={post.document}
+              target="_blank"
+              rel="noreferrer"
+              title={documentDetails}
+              aria-label="Open PDF in a new tab"
+              aria-description={documentDetails}
+            >
+              Open PDF
+              <ArrowUpRight className="size-3" aria-hidden="true" />
+            </a>
+          </Button>
+        }
+      />
+      <article className="blog-article-body">
         {post.sections.map((section) => (
           <section key={section.title} className="detail-section">
             <h2>{section.title}</h2>
@@ -40,19 +61,6 @@ export default async function PostPage({ params }: Props) {
             </ul>
           </section>
         ))}
-        <section className="document-section" aria-label={post.documentTitle}>
-          <div className="document-heading">
-            <div>
-              <h2>{post.documentTitle}</h2>
-              <p>{post.documentSize}</p>
-            </div>
-            <Button asChild variant="outline">
-              <a href={post.document} target="_blank" rel="noreferrer">
-                Open PDF in a new tab
-              </a>
-            </Button>
-          </div>
-        </section>
       </article>
       <NotebookFooter />
     </main>

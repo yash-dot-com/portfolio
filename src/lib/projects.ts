@@ -1,3 +1,9 @@
+import type { StaticImageData } from "next/image";
+import crawlPreview from "../../public/recent/previews/crawl-io.webp";
+import pramanikPreview from "../../public/recent/previews/pramanik.webp";
+import qaPreview from "../../public/recent/previews/qa-agent.webp";
+import socraticaPreview from "../../public/recent/previews/socratica.webp";
+
 export type ProjectMedia = {
   type: "image" | "video";
   src: string;
@@ -10,14 +16,16 @@ export type ProjectMedia = {
 export type Project = {
   slug: string;
   name: string;
+  icon?: string;
   category: string;
+  tags?: string[];
   tagline: string;
   description: string;
   repoUrl: string;
   liveUrl?: string;
   technologies: string[];
   cover?: ProjectMedia;
-  previewImage?: string;
+  previewImage?: StaticImageData | string;
   media: ProjectMedia[];
   youtubeVideos?: { id: string; title: string }[];
 };
@@ -27,9 +35,10 @@ export const projects: Project[] = [
     slug: "pramanik",
     name: "Pramanik",
     category: "Voice agents",
+    tags: ["Voice agents", "3rd place"],
     tagline: "You report the problem. We keep following up.",
     description:
-      "A civic accountability hackathon prototype with three parallel agents and a coordinator for case planning. Multilingual voice agents follow up on public complaints, while case-scoped checks and Zod-validated outputs keep their actions grounded. Team project; 3rd place at the OpenAI DevDay Community Hackathon, Pune.",
+      "Pramanik gives civic complaints a shared case history. Multilingual voice agents make follow-up calls and track commitments. Our team placed third at the OpenAI DevDay Community Hackathon in Pune.",
     repoUrl: "https://github.com/yash-dot-com/pramanick",
     liveUrl: "https://pramanick.vercel.app",
     youtubeVideos: [{ id: "sWkEuu7phnU", title: "Pramanik · project demo" }],
@@ -44,16 +53,18 @@ export const projects: Project[] = [
       "Zod",
       "MapLibre",
     ],
-    previewImage: "/projects/pramanik/pramanik-map-dashboard-image.webp",
+    previewImage: pramanikPreview,
     media: [],
   },
   {
     slug: "socratica",
     name: "Socratica",
+    icon: "/projects/socratica/icon.webp",
     category: "Learning",
+    tags: ["AI tutor", "Desktop app"],
     tagline: "A whole canvas for your next question.",
     description:
-      "Socratica v2 is a Tauri desktop app for learning with an AI tutor. The redesigned workspace pairs a shared tldraw whiteboard with a lesson conversation and an outline. Learners can sketch, select parts of a diagram, and ask follow-up questions while keeping the visual context in view.",
+      "Socratica is an AI tutor that draws on a shared whiteboard. Sketch a question or point to part of a diagram to ask a follow-up.",
     repoUrl: "https://github.com/yash-dot-com/socratica-prototype",
     liveUrl: "https://socratica-v0.vercel.app",
     youtubeVideos: [
@@ -69,7 +80,7 @@ export const projects: Project[] = [
       "shadcn/ui",
       "Sarvam AI (in progress)",
     ],
-    previewImage: "/projects/socratica/socratica-v2-kubernetes.webp",
+    previewImage: socraticaPreview,
     media: [],
   },
   {
@@ -78,9 +89,9 @@ export const projects: Project[] = [
     category: "Cloud infrastructure",
     tagline: "Distributed crawling. Reproducible infrastructure.",
     description:
-      "A cloud-native distributed web crawler that produces HTML, text, metadata, and JSONL datasets for LLM training, RAG, and search. Decoupled AWS services handle scheduling, crawling, URL discovery, and storage, with Terraform for reproducible deployments. URL normalization, deduplication, crawl limits, filtering, and robots.txt compliance keep crawling controlled.",
+      "Crawl.io is a distributed web crawler for building training, retrieval, and search datasets. It separates scheduling, crawling, URL discovery, and storage across AWS services.",
     repoUrl: "https://github.com/yash-dot-com/corpora",
-    previewImage: "/recent/crawl-io.png",
+    previewImage: crawlPreview,
     technologies: [
       "Python",
       "httpx",
@@ -98,11 +109,12 @@ export const projects: Project[] = [
     slug: "qa-agent",
     name: "Autonomous QA agent",
     category: "Developer tooling",
+    tags: ["Developer tooling", "Top 5"],
     tagline: "Investigate behavior. Gather evidence. Close the loop.",
     description:
       "An autonomous end-to-end QA hackathon prototype that explores user flows, inspects network and API signals, and gathers visual evidence for coding-agent handoffs. Top 5 at FlytBase’s Tireless Hand Challenge.",
     repoUrl: "",
-    previewImage: "/recent/qa-agent.png",
+    previewImage: qaPreview,
     technologies: ["agent-browser"],
     media: [],
   },
@@ -112,7 +124,7 @@ export const projects: Project[] = [
     category: "Developer tooling",
     tagline: "A starting point for the backend.",
     description:
-      "Backend template built on Node.js, Express, Zod, Drizzle, Railway PostgreSQL.",
+      "Kickoff is a backend starter with Express routes, Zod validation, and a PostgreSQL database wired up through Drizzle.",
     repoUrl: "https://github.com/yash-dot-com/kickoff",
     technologies: [
       "Node.js",
@@ -135,7 +147,7 @@ export const projects: Project[] = [
     category: "Backend exploration",
     tagline: "A little curiosity. A layer of cache.",
     description:
-      "A backend for learning caching techniques and redis APIs, built with Express, Zod, TypeScript, Redis.",
+      "Bites is a small Express backend I built to learn caching patterns and get hands-on with Redis.",
     repoUrl: "https://github.com/yash-dot-com/bites",
     technologies: ["Express", "Zod", "TypeScript", "Redis"],
     cover: {
@@ -151,7 +163,7 @@ export const projects: Project[] = [
     category: "AI agents",
     tagline: "Give your agents a routine.",
     description:
-      "Kraby is AI agent cron job scheduler platform. need to scrape and summarize a website into report at 10am daily ? kraby will do it for you everyday ;)",
+      "Kraby schedules recurring tasks for AI agents, like summarizing a website into a report every morning.",
     repoUrl: "https://github.com/yash-dot-com/kraby",
     technologies: [],
     cover: {

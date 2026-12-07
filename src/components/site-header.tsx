@@ -3,12 +3,11 @@
 import { Moon, Sun } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { PreviewLink } from "@/components/preview-link";
+import { PageLink as Link } from "@/components/page-link";
 import { Button } from "@/components/ui/button";
 
 const navigation = [
   { href: "/", label: "home" },
-  { href: "/work", label: "work" },
   { href: "/blogs", label: "blog" },
   { href: "/events", label: "events" },
 ];
@@ -16,6 +15,13 @@ const navigation = [
 export function SiteHeader() {
   const [dark, setDark] = useState(false);
   const pathname = usePathname();
+  const [, section] = pathname.split("/");
+  const activeHref =
+    section === "projects"
+      ? "/"
+      : section === "hello-world"
+        ? "/blogs"
+        : `/${section}`;
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-color-scheme: dark)");
@@ -49,39 +55,37 @@ export function SiteHeader() {
     <header className="site-header">
       <nav className="site-nav" aria-label="Primary navigation">
         {navigation.map((item) => (
-          <PreviewLink
+          <Link
             href={item.href}
             key={item.href}
             aria-current={
-              item.href === "/"
-                ? pathname === "/"
-                  ? "page"
-                  : undefined
-                : pathname.startsWith(item.href)
-                  ? "page"
+              pathname === item.href
+                ? "page"
+                : activeHref === item.href
+                  ? "location"
                   : undefined
             }
           >
             {item.label}
-          </PreviewLink>
+          </Link>
         ))}
         <span className="site-nav-divider" aria-hidden="true" />
-        <PreviewLink
+        <Link
           className="site-nav-social"
           href="https://github.com/yash-dot-com"
           target="_blank"
           rel="noreferrer"
         >
           github
-        </PreviewLink>
-        <PreviewLink
+        </Link>
+        <Link
           className="site-nav-social"
           href="https://www.linkedin.com/in/yash-sonalekar/"
           target="_blank"
           rel="noreferrer"
         >
           linkedin
-        </PreviewLink>
+        </Link>
         <Button
           variant="ghost"
           size="icon"

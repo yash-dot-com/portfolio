@@ -316,14 +316,96 @@ button:focus-visible,
 .theme-toggle:hover {
   color: var(--foreground);
 }
-.theme-sun {
-  display: none;
+.theme-toggle-icon {
+  display: grid;
+  place-items: center;
+}
+.theme-toggle-icon > svg {
+  grid-area: 1 / 1;
+  transition: opacity 120ms linear;
+}
+.theme-sun,
+.dark .theme-moon {
+  opacity: 0;
 }
 .dark .theme-sun {
-  display: block;
+  opacity: 1;
 }
-.dark .theme-moon {
-  display: none;
+:root[data-theme-changing] :not(.theme-toggle-icon > svg),
+:root[data-theme-changing] *::before,
+:root[data-theme-changing] *::after,
+:root[data-theme-reveal] .theme-toggle-icon > svg {
+  transition: none !important;
+}
+:root[data-theme-reveal]:not([data-page-slide]) .theme-toggle-icon {
+  view-transition-name: portfolio-theme-icon;
+}
+:root[data-theme-reveal]:not([data-page-slide])::view-transition {
+  pointer-events: none;
+}
+:root[data-theme-reveal]:not([data-page-slide])::view-transition-group(root),
+:root[data-theme-reveal]:not([data-page-slide])::view-transition-group(portfolio-theme-icon) {
+  animation: none;
+}
+:root[data-theme-reveal]:not([data-page-slide])::view-transition-group(portfolio-theme-icon) {
+  z-index: 1;
+}
+:root[data-theme-reveal]:not([data-page-slide])::view-transition-old(root),
+:root[data-theme-reveal]:not([data-page-slide])::view-transition-new(root),
+:root[data-theme-reveal]:not([data-page-slide])::view-transition-old(portfolio-theme-icon),
+:root[data-theme-reveal]:not([data-page-slide])::view-transition-new(portfolio-theme-icon) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+:root[data-theme-reveal]:not([data-page-slide])::view-transition-new(root),
+:root[data-theme-reveal]:not([data-page-slide])::view-transition-new(portfolio-theme-icon) {
+  animation: theme-fade-in 120ms ease-out both;
+}
+:root[data-theme-reveal]:not([data-page-slide])::view-transition-old(portfolio-theme-icon) {
+  animation: theme-fade-out 120ms ease-out both;
+}
+@keyframes theme-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes theme-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme-toggle-icon > svg {
+    transition:
+      opacity 230ms cubic-bezier(0.2, 0, 0, 1),
+      transform 300ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .theme-sun,
+  .dark .theme-moon {
+    transform: rotate(-28deg) scale(0.6);
+  }
+  .dark .theme-sun {
+    transform: none;
+  }
+  :root[data-theme-reveal]:not([data-page-slide])::view-transition-new(root) {
+    animation: theme-circle-reveal 550ms cubic-bezier(0.32, 0, 0.22, 1) both;
+  }
+  :root[data-theme-reveal]:not([data-page-slide])::view-transition-old(portfolio-theme-icon) {
+    animation: theme-icon-out 200ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  :root[data-theme-reveal]:not([data-page-slide])::view-transition-new(portfolio-theme-icon) {
+    animation: theme-icon-in 340ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  @keyframes theme-circle-reveal {
+    from { clip-path: circle(0px at var(--theme-reveal-origin)); }
+    to { clip-path: circle(var(--theme-reveal-radius) at var(--theme-reveal-origin)); }
+  }
+  @keyframes theme-icon-out {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: rotate(28deg) scale(0.65); }
+  }
+  @keyframes theme-icon-in {
+    from { opacity: 0; transform: rotate(-34deg) scale(0.55); }
+    to { opacity: 1; transform: none; }
+  }
 }
 .eyebrow {
   font:

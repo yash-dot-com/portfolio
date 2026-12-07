@@ -93,7 +93,7 @@ export default function HomePage() {
         id="blog"
         aria-labelledby="blog-heading"
       >
-        <h2 id="blog-heading">blog</h2>
+        <h2 id="blog-heading">journal</h2>
         <BlogPostList fromHome />
       </section>
       <section
@@ -124,6 +124,22 @@ export default function HomePage() {
             description="I helped plan and run events with up to 150 registrations."
           />
         </PreviewLinkGroup>
+      </section>
+      <section
+        className="index-section"
+        id="learning"
+        aria-labelledby="learning-heading"
+      >
+        <h2 id="learning-heading">currently learning</h2>
+        <ul className="digest-points">
+          <li>Testing and benchmarking LLMs and AI agents</li>
+          <li>
+            Securing the software supply chain across source code, CI pipelines,
+            builds, artifacts, and releases
+          </li>
+          <li>Building backends and systems in Rust</li>
+          <li>Designing software systems</li>
+        </ul>
       </section>
       <NotebookFooter />
     </main>

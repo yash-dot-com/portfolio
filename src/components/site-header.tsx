@@ -2,22 +2,22 @@
 
 import { Moon, Sun } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { PageLink as Link } from "@/components/page-link";
 import { Button } from "@/components/ui/button";
 
 const navigation = [
   { href: "/", label: "home" },
-  { href: "/blogs", label: "blog" },
-  { href: "/events", label: "events" },
+  { href: "/blogs", label: "journal" },
 ];
 
 export function SiteHeader() {
   const [dark, setDark] = useState(false);
+  const themeReveal = useRef<{ requestedDark: boolean }>(undefined);
   const pathname = usePathname();
   const [, section] = pathname.split("/");
   const activeHref =
-    section === "projects"
+    section === "projects" || section === "events"
       ? "/"
       : section === "hello-world"
         ? "/blogs"
@@ -43,13 +43,66 @@ export function SiteHeader() {
     return () => query.removeEventListener("change", followSystem);
   }, []);
 
-  function toggleTheme() {
-    const next = !document.documentElement.classList.contains("dark");
-    document.documentElement.classList.toggle("dark", next);
+  function applyTheme(next: boolean) {
+    const root = document.documentElement;
+    root.dataset.themeChanging = "";
+    root.classList.toggle("dark", next);
+    // Commit the palette before allowing individual hover transitions again.
+    void root.offsetWidth;
+    delete root.dataset.themeChanging;
     setDark(next);
     try {
       localStorage.setItem("portfolio-theme", next ? "dark" : "light");
     } catch {}
+  }
+
+  function revealTheme(button: HTMLButtonElement, next: boolean) {
+    const root = document.documentElement;
+    if (!document.startViewTransition || root.dataset.pageSlide) {
+      applyTheme(next);
+      return;
+    }
+
+    const { left, top, width, height } = button.getBoundingClientRect();
+    const x = left + width / 2;
+    const y = top + height / 2;
+    const radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+    root.style.setProperty("--theme-reveal-origin", `${x}px ${y}px`);
+    root.style.setProperty(
+      "--theme-reveal-radius",
+      `${Math.ceil(radius) + 1}px`,
+    );
+    root.dataset.themeReveal = "";
+
+    const reveal = { requestedDark: next };
+    themeReveal.current = reveal;
+    const transition = document.startViewTransition(() => applyTheme(next));
+    const finish = () => {
+      themeReveal.current = undefined;
+      delete root.dataset.themeReveal;
+      root.style.removeProperty("--theme-reveal-origin");
+      root.style.removeProperty("--theme-reveal-radius");
+      if (reveal.requestedDark !== next && button.isConnected)
+        revealTheme(button, reveal.requestedDark);
+    };
+    void transition.ready.catch(() => {});
+    void transition.finished.then(finish, finish);
+  }
+
+  function toggleTheme(event: MouseEvent<HTMLButtonElement>) {
+    const reveal = themeReveal.current;
+    if (reveal) {
+      reveal.requestedDark = !reveal.requestedDark;
+      return;
+    }
+
+    revealTheme(
+      event.currentTarget,
+      !document.documentElement.classList.contains("dark"),
+    );
   }
 
   return (
@@ -97,8 +150,10 @@ export function SiteHeader() {
           aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
           title={dark ? "Switch to light mode" : "Switch to dark mode"}
         >
-          <Sun className="theme-sun" size={15} aria-hidden="true" />
-          <Moon className="theme-moon" size={15} aria-hidden="true" />
+          <span className="theme-toggle-icon" aria-hidden="true">
+            <Sun className="theme-sun" size={15} />
+            <Moon className="theme-moon" size={15} />
+          </span>
         </Button>
       </nav>
     </header>

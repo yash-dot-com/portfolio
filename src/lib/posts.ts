@@ -81,3 +81,60 @@ export const posts = [
     ],
   },
 ];
+
+export const upcomingJournalTopics = [
+  {
+    title: "AI & machine learning",
+    entries: [
+      "Local AI is the new dope thing",
+      "Sovereign AI movement, and why open intelligence could be a threat",
+      "Machine Learning is crazy ngl",
+      "AI in education",
+      "Recursive Self Improvement (RSI) and my thoughts on it",
+      "Surviving the Next Super Intelligent Model Drop.",
+    ],
+  },
+  {
+    title: "building & startups",
+    entries: [
+      "AI + Hackathons",
+      "Brokie’s Guide to Startups",
+      "honestly, Vibe-coding sucks, here’s how Cadence fixes it.",
+      "with AI, the future belongs to people who figure out distribution",
+      "honestly, no users sucks, here’s I use Beany to crack distribution & growth",
+    ],
+  },
+  {
+    title: "engineering & tools",
+    entries: [
+      "Open Source Supply Chain Security",
+      "Mathematics",
+      "My Experience with Linux",
+      "apt : managing packages on ubuntu",
+      "I tried pnpm",
+      "what engineering is really about",
+      "the most important skill in software engineering",
+      "Y’all never went down the road of focus.",
+      "problem solvers & problem solving",
+    ],
+  },
+  {
+    title: "design & games",
+    entries: [
+      "game development has levels to it",
+      "Gabe Newell, my goat",
+      "why design engineers matter more than ever.",
+      "designing approachable data-heavy applications",
+    ],
+  },
+  {
+    title: "personal notes",
+    entries: [
+      "I accidentally went broke, and what it taught me.",
+      "Informed Dreamers",
+      "“when everybody is super, nobody is”",
+      "next big bets",
+      "2028",
+    ],
+  },
+];

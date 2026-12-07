@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { MilestonePreview } from "@/components/milestone-preview";
-import { PreviewLink as Link } from "@/components/preview-link";
+import { PageLink as Link } from "@/components/page-link";
 import { PreviewLinkGroup } from "@/components/preview-link-group";
 
 const wins = [

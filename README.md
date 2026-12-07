@@ -16,11 +16,11 @@ Run `npm run build` to verify the production build.
 - Home: `src/app/page.tsx`
 - Projects and links: `src/lib/projects.ts`
 - Hackathons and events: `src/lib/participation.ts`
-- Shared design and light/dark palettes: `src/app/globals.css`
+- Shared design: `src/app/globals.css`
 
 The landing page lists projects alongside links to notes and events. The old `/work` and `/projects` URLs redirect to `/#projects`. Pramanik and Socratica lead the project list, and individual project pages are at `/projects/[slug]`.
 
-The current text-led design lives in `src/app/notebook.css`. Desktop dimensions use a compact scale to match the requested 75% browser-zoom appearance at 100%; mobile typography and targets retain their readable sizes. Light and dark modes remember the visitor's selection.
+The current text-led design lives in `src/app/notebook.css`. Desktop dimensions use a compact scale to match the requested 75% browser-zoom appearance at 100%; mobile typography and targets retain their readable sizes. The portfolio uses a light theme.
 
 The lab's cache, cron and QA walkthroughs are local interactive concept models, built with the existing shadcn Button, Badge and Accordion components. They do not invoke external services. Project and award context is recorded in `docs/linked-notebook-design.md`.
 
@@ -60,4 +60,4 @@ media: [
 
 The example paths require the corresponding files. Media entries support images or videos, descriptive alt text, captions, and optional video subtitles. Both detail and cover videos use the shared player and start on demand. The work index and lab adapt to a vertical layout on mobile.
 
-Theme follows the visitor's system preference until they choose a mode, then remembers their choice. Calendar functionality is deferred.
+Calendar functionality is deferred.

@@ -337,20 +337,6 @@ body {
 .notebook-footer .footer-name:hover {
   color: var(--foreground);
 }
-.appearance-control {
-  position: fixed;
-  bottom: 16.5px;
-  right: 18px;
-  z-index: 35;
-}
-.appearance-control .theme-toggle {
-  width: 27px;
-  height: 27px;
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--background) 85%, transparent);
-  backdrop-filter: blur(9px);
-  box-shadow: 0 1.5px 6px #00000006;
-}
 .notebook-page {
   padding-block: 96px 72px;
 }
@@ -1489,10 +1475,6 @@ body {
   .lab-notes {
     padding: 20px 0 0;
   }
-  .appearance-control {
-    bottom: 16px;
-    right: 16px;
-  }
   .reading-page.page-width {
     padding-block: 48px 72px;
   }
@@ -1509,10 +1491,6 @@ body {
 @media (min-width: 761px) {
   html {
     font-size: 12px;
-  }
-  .appearance-control .theme-toggle {
-    width: 32px;
-    height: 32px;
   }
   .lab-actions [data-slot="button"] {
     min-height: 30px;

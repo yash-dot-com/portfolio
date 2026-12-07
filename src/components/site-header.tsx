@@ -22,6 +22,7 @@ export function SiteHeader() {
       : section === "hello-world"
         ? "/blogs"
         : `/${section}`;
+  const activeIndex = navigation.findIndex((item) => item.href === activeHref);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-color-scheme: dark)");
@@ -54,10 +55,11 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <nav className="site-nav" aria-label="Primary navigation">
-        {navigation.map((item) => (
+        {navigation.map((item, index) => (
           <Link
             href={item.href}
             key={item.href}
+            slideDirection={index <= activeIndex ? "back" : "forward"}
             aria-current={
               pathname === item.href
                 ? "page"

@@ -9,12 +9,8 @@ import { SelectedProjects } from "@/components/selected-projects";
 import { TechnologyIcons } from "@/components/technology-stack";
 import { GithubGraph } from "@/components/unlumen-ui/github-graph";
 import { Wins } from "@/components/wins";
-import { getPreviewThumbnails } from "@/lib/link-previews";
 import { recent } from "@/lib/recent";
-
-const recentThumbnails = getPreviewThumbnails(
-  recent.map((item) => item.previewKey ?? item.href),
-);
+import socraticaIcon from "../../public/projects/socratica/icon-small.webp";
 
 export default function HomePage() {
   return (
@@ -33,10 +29,12 @@ export default function HomePage() {
           and building{" "}
           <Link href="/projects/socratica" className="about-project-link">
             <Image
-              src="/projects/socratica/icon.webp"
+              src={socraticaIcon}
               alt=""
               width={18}
               height={18}
+              loading="eager"
+              unoptimized
             />
             Socratica
           </Link>
@@ -67,10 +65,7 @@ export default function HomePage() {
         <header>
           <h2 id="recent-heading">recent</h2>
         </header>
-        <PreviewLinkGroup
-          className="recent-list compact-recents"
-          thumbnails={recentThumbnails}
-        >
+        <PreviewLinkGroup className="recent-list compact-recents">
           {recent.map((item) => (
             <Link
               href={
@@ -114,9 +109,9 @@ export default function HomePage() {
             description="At Sravas, a stealth startup, I’ll build an end-to-end image-to-3D system, including the deep learning pipeline, model deployment, and inference."
           />
           <MilestonePreview
-            title="Technical Operations Intern · 2021"
-            badge="Independent Consulting Practice"
-            description="Supported Zoom events with 1,000–5,000 concurrent participants. Managed meeting setup, access controls, and breakout rooms, and troubleshot issues during live sessions."
+            title="Software Developer"
+            badge="Freelance"
+            description="Supported live online events with 1,000–5,000 concurrent participants."
           />
           <MilestonePreview
             title="Web & Cloud Head"

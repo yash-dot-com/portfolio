@@ -62,6 +62,47 @@ type ResourceState =
 
 const CONTRIBUTIONS_ENDPOINT =
   "https://github-contributions-api.jogruber.de/v4";
+const contributionFreshness = 15 * 60 * 1000;
+const contributionCache = new Map<
+  string,
+  { contributions: GithubContribution[]; day: string | null; fetchedAt: number }
+>();
+const pendingContributions = new Map<string, Promise<GithubContribution[]>>();
+
+function requestContributions(account: string, day: string | null) {
+  const pending = pendingContributions.get(account);
+  if (pending) return pending;
+
+  const timeout = AbortSignal.timeout(12_000);
+  const request = fetch(`${CONTRIBUTIONS_ENDPOINT}/${account}?y=last`, {
+    cache: contributionCache.has(account) ? "no-cache" : undefined,
+    signal: timeout,
+  })
+    .then(async (response) => {
+      if (!response.ok) throw new Error("Could not load contributions.");
+      const payload = (await response.json()) as {
+        contributions?: GithubContribution[];
+      };
+      if (!Array.isArray(payload.contributions)) {
+        throw new Error("No public contributions were returned.");
+      }
+      contributionCache.set(account, {
+        contributions: payload.contributions,
+        day,
+        fetchedAt: Date.now(),
+      });
+      return payload.contributions;
+    })
+    .catch((error: unknown) => {
+      if (timeout.aborted)
+        throw new Error("Contribution activity took too long to load.");
+      throw error;
+    })
+    .finally(() => pendingContributions.delete(account));
+
+  pendingContributions.set(account, request);
+  return request;
+}
 
 const monthLabel = new Intl.DateTimeFormat("en", {
   month: "short",
@@ -260,18 +301,7 @@ function getAmbientCellMotion(
   weekIndex: number,
   dayIndex: number,
   entranceDelay: number,
-  reducedMotion: boolean | null,
 ) {
-  if (reducedMotion || effect === "none") {
-    return {
-      animate: { opacity: 1, scale: 1 },
-      transition: {
-        opacity: { duration: 0.14, delay: entranceDelay },
-        scale: { type: "spring" as const, stiffness: 900, damping: 32 },
-      },
-    };
-  }
-
   const strength = Math.min(1, Math.max(0, intensity));
   const seed = ((weekIndex * 17 + dayIndex * 31) % 11) / 10;
   const isTide = effect === "tide";
@@ -304,17 +334,135 @@ function getAmbientCellMotion(
   };
 }
 
+const ContributionCell = React.memo(function ContributionCell({
+  contribution,
+  columnIndex,
+  rowIndex,
+  cellSize,
+  radius,
+  color,
+  tabStop,
+  animation,
+  animationSpeed,
+  ambientEffect,
+  ambientIntensity,
+  showTooltip,
+  hideTooltip,
+  focusDate,
+}: {
+  contribution: GithubContributionCell;
+  columnIndex: number;
+  rowIndex: number;
+  cellSize: number;
+  radius: number;
+  color: string;
+  tabStop: boolean;
+  animation: GithubGraphAnimation;
+  animationSpeed: number;
+  ambientEffect: GithubGraphAmbientEffect;
+  ambientIntensity: number;
+  showTooltip: (
+    element: HTMLButtonElement,
+    contribution: GithubContributionCell,
+    pointer?: { clientX: number; clientY: number },
+  ) => void;
+  hideTooltip: () => void;
+  focusDate: (date: string) => void;
+}) {
+  const delay = getCellDelay(animation, columnIndex, rowIndex, animationSpeed);
+  const animates = animation !== "none";
+  const ambient =
+    ambientEffect !== "none"
+      ? getAmbientCellMotion(
+          ambientEffect,
+          ambientIntensity,
+          columnIndex,
+          rowIndex,
+          delay,
+        )
+      : undefined;
+  const Button = animates ? motion.button : "button";
+
+  return (
+    <Button
+      type="button"
+      aria-label={formatContributionLabel(contribution)}
+      tabIndex={tabStop ? 0 : -1}
+      className="relative outline-none ring-offset-2 ring-offset-background transition-shadow focus-visible:ring-2 focus-visible:ring-foreground/60"
+      style={{
+        width: cellSize,
+        height: cellSize,
+        borderRadius: radius,
+        backgroundColor: ambient ? undefined : color,
+      }}
+      {...(animates
+        ? {
+            initial: { opacity: 0, scale: 0.35, y: 4 },
+            animate: { opacity: 1, scale: 1, y: 0 },
+            transition: {
+              opacity: { duration: 0.14, delay },
+              y: {
+                type: "spring" as const,
+                stiffness: 520,
+                damping: 28,
+                delay,
+              },
+              scale: { type: "spring" as const, stiffness: 900, damping: 32 },
+            },
+          }
+        : {})}
+      onMouseEnter={(event) =>
+        showTooltip(event.currentTarget, contribution, event)
+      }
+      onFocus={(event) => {
+        focusDate(contribution.date);
+        showTooltip(event.currentTarget, contribution);
+      }}
+      onBlur={hideTooltip}
+    >
+      {ambient && (
+        <motion.span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{ backgroundColor: color, borderRadius: radius }}
+          {...ambient}
+        />
+      )}
+    </Button>
+  );
+});
+
 function LoadingGraph({
   cellSize,
   cellGap,
   cellRadius,
   months,
   autoFit,
-}: Pick<
-  GithubGraphProps,
-  "cellSize" | "cellGap" | "cellRadius" | "months" | "autoFit"
+}: Required<
+  Pick<
+    GithubGraphProps,
+    "cellSize" | "cellGap" | "cellRadius" | "months" | "autoFit"
+  >
 >) {
-  const weekCount = Math.ceil((Math.max(1, months ?? 3) * 31 + 6) / 7);
+  const weekCount = Math.ceil((Math.max(1, months) * 31 + 6) / 7);
+
+  if (!autoFit && cellRadius === 0) {
+    const step = cellSize + cellGap;
+    const row = `#000 0 ${cellSize}px, transparent ${cellSize}px ${step}px`;
+    return (
+      <div className="pt-[24px] pb-2" aria-hidden="true">
+        <div
+          className="motion-safe:animate-pulse bg-muted"
+          style={{
+            height: 7 * step - cellGap,
+            maxWidth: weekCount * step - cellGap,
+            maskImage: `repeating-linear-gradient(to right, ${row}), repeating-linear-gradient(to bottom, ${row})`,
+            maskComposite: "intersect",
+          }}
+        />
+      </div>
+    );
+  }
 
   if (autoFit) {
     return (
@@ -393,14 +541,22 @@ export function GithubGraph({
   className,
 }: GithubGraphProps) {
   const rootRef = React.useRef<HTMLDivElement>(null);
-  const loadedAccount = React.useRef<string | null>(null);
   const reducedMotion = useReducedMotion();
   const normalizedAccount = React.useMemo(
     () => normalizeGithubAccount(account),
     [account],
   );
-  const [resource, setResource] = React.useState<ResourceState>({
-    status: "loading",
+  const cacheKey = normalizedAccount?.toLowerCase();
+  const [cachedOnMount] = React.useState(() =>
+    !data && cacheKey && contributionCache.has(cacheKey) ? cacheKey : undefined,
+  );
+  const [resource, setResource] = React.useState<ResourceState>(() => {
+    const contributions =
+      data ??
+      (cacheKey ? contributionCache.get(cacheKey)?.contributions : undefined);
+    return contributions
+      ? { status: "ready", contributions }
+      : { status: "loading" };
   });
   const [availableWidth, setAvailableWidth] = React.useState(0);
   const [today, setToday] = React.useState(() => localCalendarDate());
@@ -455,14 +611,16 @@ export function GithubGraph({
   }, [autoFit]);
 
   React.useEffect(() => {
-    if (data) {
-      loadedAccount.current = null;
-      setResource({ status: "ready", contributions: data });
-      return;
+    function showContributions(contributions: GithubContribution[]) {
+      setResource((previous) =>
+        previous.status === "ready" && previous.contributions === contributions
+          ? previous
+          : { status: "ready", contributions },
+      );
     }
 
-    if (!normalizedAccount) {
-      loadedAccount.current = null;
+    if (data) return showContributions(data);
+    if (!cacheKey) {
       setResource({
         status: "error",
         message: "Enter a valid GitHub username.",
@@ -470,48 +628,41 @@ export function GithubGraph({
       return;
     }
 
-    const controller = new AbortController();
-    const timeout = AbortSignal.timeout(12_000);
-    const refreshing = loadedAccount.current === normalizedAccount;
-    if (!refreshing) {
-      loadedAccount.current = null;
-      setResource({ status: "loading" });
+    const cached = contributionCache.get(cacheKey);
+    if (cached) {
+      showContributions(cached.contributions);
+      if (
+        cached.day === refreshDay &&
+        Date.now() - cached.fetchedAt < contributionFreshness
+      )
+        return;
+    } else {
+      setResource((previous) =>
+        previous.status === "loading" ? previous : { status: "loading" },
+      );
     }
 
-    fetch(`${CONTRIBUTIONS_ENDPOINT}/${normalizedAccount}?y=last`, {
-      cache: refreshing && refreshDay ? "no-cache" : undefined,
-      signal: AbortSignal.any([controller.signal, timeout]),
-    })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Could not load contributions.");
-        const payload = (await response.json()) as {
-          contributions?: GithubContribution[];
-        };
-        if (!Array.isArray(payload.contributions)) {
-          throw new Error("No public contributions were returned.");
-        }
-        return payload.contributions;
-      })
+    let active = true;
+    void requestContributions(cacheKey, refreshDay)
       .then((contributions) => {
-        if (!controller.signal.aborted) {
-          loadedAccount.current = normalizedAccount;
-          setResource({ status: "ready", contributions });
-        }
+        if (active) showContributions(contributions);
       })
       .catch((error: unknown) => {
-        if (controller.signal.aborted || refreshing) return;
+        if (!active || cached) return;
         setResource({
           status: "error",
-          message: timeout.aborted
-            ? "Contribution activity took too long to load."
-            : error instanceof Error
+          message:
+            error instanceof Error
               ? error.message
               : "Could not load contributions.",
         });
       });
 
-    return () => controller.abort();
-  }, [data, normalizedAccount, refreshDay]);
+    // A remount can reuse this request even after the current view goes away.
+    return () => {
+      active = false;
+    };
+  }, [data, cacheKey, refreshDay]);
 
   const weeks = React.useMemo(() => {
     if (resource.status !== "ready") return [];
@@ -588,72 +739,36 @@ export function GithubGraph({
     },
     [],
   );
+  const hideTooltip = React.useCallback(() => setHoveredContribution(null), []);
+  const returningToCachedGraph =
+    cachedOnMount !== undefined && cachedOnMount === cacheKey;
+  const cellAnimation =
+    reducedMotion || returningToCachedGraph ? "none" : animation;
+  const cellAmbientEffect = reducedMotion ? "none" : ambientEffect;
 
   const renderContribution = (
     contribution: GithubContributionCell,
     columnIndex: number,
     rowIndex: number,
   ) => {
-    const label = formatContributionLabel(contribution);
-    const entranceDelay = reducedMotion
-      ? 0
-      : getCellDelay(animation, columnIndex, rowIndex, animationSpeed);
-    const ambientMotion = getAmbientCellMotion(
-      ambientEffect,
-      ambientIntensity,
-      columnIndex,
-      rowIndex,
-      entranceDelay,
-      reducedMotion,
-    );
     return (
-      <motion.button
+      <ContributionCell
         key={`${animationKey}-${contribution.date}`}
-        type="button"
-        aria-label={label}
-        tabIndex={contribution.date === tabStopDate ? 0 : -1}
-        className="relative outline-none ring-offset-2 ring-offset-background transition-shadow focus-visible:ring-2 focus-visible:ring-foreground/60"
-        style={{
-          width: cellSize,
-          height: cellSize,
-          borderRadius: resolvedCellRadius,
-        }}
-        initial={
-          reducedMotion || animation === "none"
-            ? false
-            : { opacity: 0, scale: 0.35, y: 4 }
-        }
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{
-          opacity: { duration: 0.14, delay: entranceDelay },
-          y: {
-            type: "spring",
-            stiffness: 520,
-            damping: 28,
-            delay: entranceDelay,
-          },
-          scale: { type: "spring", stiffness: 900, damping: 32 },
-        }}
-        onMouseEnter={(event) =>
-          showTooltip(event.currentTarget, contribution, event)
-        }
-        onFocus={(event) => {
-          setFocusedDate(contribution.date);
-          showTooltip(event.currentTarget, contribution);
-        }}
-        onBlur={() => setHoveredContribution(null)}
-      >
-        <motion.span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundColor: colors[contribution.level],
-            borderRadius: resolvedCellRadius,
-          }}
-          animate={ambientMotion.animate}
-          transition={ambientMotion.transition}
-        />
-      </motion.button>
+        contribution={contribution}
+        columnIndex={columnIndex}
+        rowIndex={rowIndex}
+        cellSize={cellSize}
+        radius={resolvedCellRadius}
+        color={colors[contribution.level]}
+        tabStop={contribution.date === tabStopDate}
+        animation={cellAnimation}
+        animationSpeed={animationSpeed}
+        ambientEffect={cellAmbientEffect}
+        ambientIntensity={ambientIntensity}
+        showTooltip={showTooltip}
+        hideTooltip={hideTooltip}
+        focusDate={setFocusedDate}
+      />
     );
   };
 
@@ -722,7 +837,7 @@ export function GithubGraph({
             }
             role="group"
             aria-label={`GitHub contributions for ${normalizedAccount ?? account}`}
-            onMouseLeave={() => setHoveredContribution(null)}
+            onMouseLeave={hideTooltip}
             onKeyDown={handleGraphKeyDown}
           >
             {autoFit

@@ -4,6 +4,7 @@ import {
   autoUpdate,
   type ComputePositionConfig,
   computePosition,
+  flip,
   offset,
   shift,
 } from "@floating-ui/dom";
@@ -46,6 +47,11 @@ const placement: Partial<ComputePositionConfig> = {
     shift({ padding: 16, crossAxis: true }),
   ],
 };
+const narrowPlacement: Partial<ComputePositionConfig> = {
+  strategy: "fixed",
+  placement: "bottom",
+  middleware: [offset(8), flip({ padding: 16 }), shift({ padding: 16 })],
+};
 
 function FloatingPreview({
   preview,
@@ -87,28 +93,31 @@ function FloatingPreview({
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(content);
+    const narrowViewport = window.matchMedia("(max-width: 760px)");
 
     // Position against the new content's size while the visible card resizes.
     const stop = autoUpdate(
       preview.anchor,
       floating,
       () => {
-        void computePosition(preview.anchor, floating, placement).then(
-          (next) => {
-            if (!active) return;
-            if (reducedMotion || !positioned.current) {
-              x.jump(next.x);
-              y.jump(next.y);
-            } else {
-              x.set(next.x);
-              y.set(next.y);
-            }
-            if (!positioned.current) {
-              positioned.current = true;
-              setVisible(true);
-            }
-          },
-        );
+        void computePosition(
+          preview.anchor,
+          floating,
+          narrowViewport.matches ? narrowPlacement : placement,
+        ).then((next) => {
+          if (!active) return;
+          if (reducedMotion || !positioned.current) {
+            x.jump(next.x);
+            y.jump(next.y);
+          } else {
+            x.set(next.x);
+            y.set(next.y);
+          }
+          if (!positioned.current) {
+            positioned.current = true;
+            setVisible(true);
+          }
+        });
       },
       { animationFrame: true },
     );
@@ -182,24 +191,13 @@ function FloatingPreview({
 export function PreviewLinkGroup({
   children,
   className,
-  thumbnails,
 }: {
   children: ReactNode;
   className: string;
-  thumbnails?: string[];
 }) {
   const [preview, setPreview] = useState<Preview | null>(null);
   const openTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  useEffect(() => {
-    for (const src of thumbnails ?? []) {
-      const image = new Image();
-      image.fetchPriority = "low";
-      image.src = src;
-      void image.decode().catch(() => {});
-    }
-  }, [thumbnails]);
 
   function hold() {
     clearTimeout(closeTimer.current);

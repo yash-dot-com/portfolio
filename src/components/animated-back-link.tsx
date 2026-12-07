@@ -12,15 +12,12 @@ const morphTransition = { duration: 0.2, ease: [0.45, 0, 0.2, 1] } as const;
 export function AnimatedBackLink({
   href,
   label,
-  showLabel = false,
 }: {
   href: string;
   label: string;
-  showLabel?: boolean;
 }) {
   const [navigating, setNavigating] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const size = showLabel ? 14 : 16;
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -31,7 +28,7 @@ export function AnimatedBackLink({
       className="back-link"
       aria-label={label}
       aria-busy={navigating || undefined}
-      title={showLabel ? undefined : label}
+      title={label}
       onNavigate={(event) => {
         if (timer.current !== undefined) {
           event.preventDefault();
@@ -48,8 +45,8 @@ export function AnimatedBackLink({
       }}
     >
       <motion.svg
-        width={size}
-        height={size}
+        width={16}
+        height={16}
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -77,22 +74,6 @@ export function AnimatedBackLink({
           transition={{ duration: 0.14, ease: easeOut }}
         />
       </motion.svg>
-      {showLabel && (
-        <motion.span
-          className="back-link-label"
-          initial={false}
-          animate={{
-            opacity: navigating ? 0 : 1,
-            width: navigating ? 0 : "auto",
-          }}
-          transition={{
-            opacity: { duration: 0.14, ease: easeOut },
-            width: { duration: 0.23, ease: easeOut },
-          }}
-        >
-          <span>{label}</span>
-        </motion.span>
-      )}
     </PageLink>
   );
 }

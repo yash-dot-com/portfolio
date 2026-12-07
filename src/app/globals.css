@@ -935,6 +935,13 @@ button:focus-visible,
   color: var(--foreground);
   background-color: var(--back-link-hover-fill);
 }
+@media (max-width: 760px), (pointer: coarse) {
+  .back-link:not(.contact-link) {
+    inline-size: 56px;
+    block-size: 44px;
+    border-radius: 999px;
+  }
+}
 @media (hover: hover) {
   .back-link:hover {
     color: var(--foreground);

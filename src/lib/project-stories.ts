@@ -8,6 +8,7 @@ import pramanikMap from "../../public/projects/pramanik/pramanik-map-dashboard-i
 import pramanikStack from "../../public/projects/pramanik/pramanik-tech-stack-screenshot.webp";
 import socraticaDemo from "../../public/projects/socratica/socratica-demo-screenshot-important.webp";
 import socraticaFeatures from "../../public/projects/socratica/socratica-features-screenshot.webp";
+import socraticaIconArtwork from "../../public/projects/socratica/socratica-icon-artwork.webp";
 import socraticaHome from "../../public/projects/socratica/socratica-landing-page-screenshot.webp";
 import socraticaSession from "../../public/projects/socratica/socratica-new-session-screenshot.webp";
 import socraticaV2AwsVpc from "../../public/projects/socratica/socratica-v2-aws-vpc.webp";
@@ -173,6 +174,12 @@ export const socraticaWalkthrough = [
     alt: "Kubernetes diagram beside the outline of a completed Socratica lesson",
     caption:
       "The lesson outline tracks what you’ve covered. You can replay a lesson or listen to the tutor’s replies.",
+  },
+  {
+    title: "Socratica app icon",
+    image: socraticaIconArtwork,
+    alt: "Socratica app icon with a white cube on a blue gradient",
+    presentation: "app-icon",
   },
   {
     title: "How the web prototype started",

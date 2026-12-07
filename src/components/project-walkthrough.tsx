@@ -1,26 +1,44 @@
 "use client";
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  type Variants,
-} from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image, { type StaticImageData } from "next/image";
 import { Dialog } from "radix-ui";
-import { type ReactNode, useCallback, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  type TransitionEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 export type ProjectSlide = { title: string; caption?: string } & (
-  | { image: StaticImageData | string; alt: string }
+  | { image: StaticImageData | string; alt: string; presentation?: "app-icon" }
   | { video: ReactNode }
 );
 
-const imageSwitch: Variants = {
-  enter: (direction: number) => ({ opacity: 0, x: direction * 14 }),
-  show: { opacity: 1, x: 0 },
-  exit: (direction: number) => ({ opacity: 0, x: direction * -14 }),
+type Thumbnail = { src: string; ratio: number };
+type SlideState = {
+  current: number;
+  target: number;
+  outgoing: readonly number[];
+  loaded: ReadonlyMap<number, Thumbnail | null>;
 };
+
+function displaySlide(slide: SlideState, index: number): SlideState {
+  return index === slide.current
+    ? slide
+    : {
+        ...slide,
+        current: index,
+        outgoing: [
+          ...slide.outgoing.filter((item) => item !== index),
+          slide.current,
+        ],
+      };
+}
 
 function WalkthroughControls({
   current,
@@ -73,14 +91,18 @@ function positionImageOrigin(
   }: Pick<DOMRectReadOnly, "left" | "top" | "width" | "height">,
 ) {
   const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = dialog;
-  if (!width || !height || !offsetWidth || !offsetHeight) return;
+  const artwork = dialog.querySelector<HTMLElement>(
+    `.project-image-layer[data-image-index="${dialog.dataset.imageIndex}"]`,
+  );
+  if (!width || !height || !artwork?.offsetWidth || !artwork.offsetHeight)
+    return;
 
   // Offsets describe the centered layout before the animated transform.
   const x = left + width / 2 - (offsetLeft + offsetWidth / 2);
   const y = top + height / 2 - (offsetTop + offsetHeight / 2);
   dialog.style.setProperty(
     "--project-image-origin",
-    `translate(${x}px, ${y}px) scale(${width / offsetWidth}, ${height / offsetHeight})`,
+    `translate(${x}px, ${y}px) scale(${width / artwork.offsetWidth}, ${height / artwork.offsetHeight})`,
   );
 }
 
@@ -89,61 +111,71 @@ export function ProjectWalkthrough({
 }: {
   slides: readonly [ProjectSlide, ...ProjectSlide[]];
 }) {
-  const [{ current, direction }, setSlide] = useState({
-    current: 0,
-    direction: 1,
-  });
+  const [{ current, target, outgoing, loaded }, setSlide] =
+    useState<SlideState>(() => ({
+      current: 0,
+      target: 0,
+      outgoing: [],
+      loaded: new Map(),
+    }));
   const [imageOpen, setImageOpen] = useState(false);
   const imageTrigger = useRef<HTMLButtonElement>(null);
   const imageDialog = useRef<HTMLDivElement>(null);
   const imageBackdrop = useRef<HTMLDivElement>(null);
   const active = slides[current];
+  const warmNeighbors = "video" in active || loaded.has(current);
   const last = slides.length - 1;
-  const images = slides.flatMap((slide, index) =>
-    "image" in slide ? [index] : [],
-  );
+  const imageSizes = slides.flatMap((slide, index) => {
+    if (!("image" in slide)) return [];
+    return typeof slide.image === "string"
+      ? [{ index, width: 1600, ratio: 16 / 9 }]
+      : [
+          {
+            index,
+            width: slide.image.width,
+            ratio: slide.image.width / slide.image.height,
+          },
+        ];
+  });
+  const images = imageSizes.map(({ index }) => index);
   const imageIndex = images.indexOf(current);
   const reducedMotion = useReducedMotion();
-  const switchDirection = reducedMotion ? 0 : direction;
+  const switchDuration = reducedMotion ? 0.13 : 0.32;
 
-  const prepareImageDialog = useCallback(
-    (dialog: HTMLDivElement | null) => {
-      imageDialog.current = dialog;
-      const thumbnail = imageTrigger.current?.querySelector("img");
-      if (!dialog || !thumbnail || !("image" in active)) return;
-
-      const bounds = thumbnail.getBoundingClientRect();
-      const { width, height } = bounds;
-      dialog.style.setProperty(
-        "--project-image-ratio",
-        width && height ? String(width / height) : "",
-      );
-      const imageWidth =
-        typeof active.image === "string" ? 1600 : active.image.width;
-      dialog.style.setProperty("--project-image-width", `${imageWidth}px`);
-      dialog
-        .querySelector<HTMLElement>(`[data-project-slide="${current}"]`)
-        ?.style.setProperty(
-          "--project-image-thumbnail",
-          thumbnail.complete && thumbnail.naturalWidth
-            ? `url("${thumbnail.currentSrc}")`
-            : "none",
+  useEffect(() => {
+    if (outgoing.length === 0) return;
+    // A quick reversal can cancel the opacity transition before it ends.
+    const retire = window.setTimeout(
+      () => {
+        setSlide((slide) =>
+          slide.outgoing === outgoing ? { ...slide, outgoing: [] } : slide,
         );
-      positionImageOrigin(dialog, bounds);
-    },
-    [active, current],
-  );
+      },
+      switchDuration * 1000 + 50,
+    );
+
+    return () => window.clearTimeout(retire);
+  }, [outgoing, switchDuration]);
+
+  const prepareImageDialog = useCallback((dialog: HTMLDivElement | null) => {
+    imageDialog.current = dialog;
+    const thumbnail = imageTrigger.current?.querySelector("img");
+    if (dialog && thumbnail)
+      positionImageOrigin(dialog, thumbnail.getBoundingClientRect());
+  }, []);
 
   function changeImageOpen(open: boolean) {
     if (imageOpen && !open) {
+      setSlide((slide) => ({ ...slide, target: slide.current }));
       const dialog = imageDialog.current;
       const backdrop = imageBackdrop.current;
       const trigger = imageTrigger.current;
       const thumbnail = trigger?.querySelector("img");
-      if (dialog && trigger && thumbnail) {
+      const dismiss = dialog?.querySelector(".project-image-dismiss");
+      if (dialog && dismiss && trigger && thumbnail) {
         dialog.style.setProperty(
           "--project-image-exit-start",
-          getComputedStyle(dialog).transform,
+          getComputedStyle(dismiss).transform,
         );
         const { left, top } = trigger.getBoundingClientRect();
         positionImageOrigin(dialog, {
@@ -163,20 +195,66 @@ export function ProjectWalkthrough({
     setImageOpen(open);
   }
 
-  function move(direction: -1 | 1) {
+  function selectSlide(getIndex: (target: number) => number | undefined) {
     setSlide((slide) => {
-      const next = Math.min(last, Math.max(0, slide.current + direction));
-      return next === slide.current ? slide : { current: next, direction };
+      const index = getIndex(slide.target);
+      if (index === undefined || index === slide.target) return slide;
+
+      const next = { ...slide, target: index };
+      // Keep showing the previous media until the requested image is decoded.
+      const isMounted =
+        Math.abs(index - slide.current) <= 1 || slide.outgoing.includes(index);
+      return "video" in slides[index] || (isMounted && slide.loaded.has(index))
+        ? displaySlide(next, index)
+        : next;
     });
   }
 
+  function move(direction: -1 | 1) {
+    selectSlide((index) => Math.min(last, Math.max(0, index + direction)));
+  }
+
   function moveImage(direction: -1 | 1) {
-    if (!imageOpen) return;
+    if (imageOpen)
+      selectSlide((index) => images[images.indexOf(index) + direction]);
+  }
+
+  function finishImage(index: number, thumbnail: Thumbnail | null) {
     setSlide((slide) => {
-      const next = images[images.indexOf(slide.current) + direction];
-      return next === undefined ? slide : { current: next, direction };
+      const cached = slide.loaded.get(index);
+      const next =
+        cached?.src === thumbnail?.src && slide.loaded.has(index)
+          ? slide
+          : { ...slide, loaded: new Map(slide.loaded).set(index, thumbnail) };
+      return slide.target === index ? displaySlide(next, index) : next;
     });
   }
+
+  function finishMediaExit(event: TransitionEvent<HTMLDivElement>) {
+    if (
+      event.propertyName !== "opacity" ||
+      !(event.target instanceof HTMLElement)
+    )
+      return;
+    const { slideIndex } = event.target.dataset;
+    if (slideIndex === undefined) return;
+    const index = Number(slideIndex);
+    setSlide((slide) =>
+      slide.outgoing.includes(index)
+        ? {
+            ...slide,
+            outgoing: slide.outgoing.filter((item) => item !== index),
+          }
+        : slide,
+    );
+  }
+
+  const thumbnail = loaded.get(current);
+  const imageSize = imageSizes[imageIndex];
+  const imageRatio =
+    "image" in active && typeof active.image === "string"
+      ? (thumbnail?.ratio ?? imageSize?.ratio)
+      : imageSize?.ratio;
 
   return (
     <figure
@@ -186,21 +264,51 @@ export function ProjectWalkthrough({
       <div
         className="walkthrough-media"
         data-has-video={images.length < slides.length}
+        data-transitioning={outgoing.length > 0}
+        aria-busy={current !== target}
+        onTransitionEnd={finishMediaExit}
       >
         {slides.map((slide, index) => {
-          if ("video" in slide) return null;
+          const isCurrent = index === current;
+          const isOutgoing = outgoing.includes(index);
+          const mediaState = {
+            "data-slide-index": index,
+            "data-current": isCurrent,
+            "data-outgoing": isOutgoing,
+            "data-side": index < current ? "before" : "after",
+            inert: !isCurrent,
+          };
+
+          if ("video" in slide) {
+            return isCurrent || isOutgoing ? (
+              <div
+                key={slide.title}
+                className="walkthrough-video"
+                {...mediaState}
+              >
+                {slide.video}
+              </div>
+            ) : null;
+          }
+          if (
+            !isCurrent &&
+            !isOutgoing &&
+            index !== target &&
+            (Math.abs(index - current) > 1 ||
+              (!warmNeighbors && !loaded.has(index)))
+          )
+            return null;
           const src =
             typeof slide.image === "string" ? slide.image : slide.image.src;
 
           return (
             <button
               key={src}
-              ref={index === current ? imageTrigger : undefined}
+              ref={isCurrent ? imageTrigger : undefined}
               type="button"
               className="walkthrough-image"
-              data-current={index === current}
-              data-side={index < current ? "before" : "after"}
-              inert={index !== current}
+              data-presentation={slide.presentation}
+              {...mediaState}
               aria-haspopup="dialog"
               aria-label={`Enlarge image: ${slide.alt}`}
               onClick={() => setImageOpen(true)}
@@ -217,14 +325,18 @@ export function ProjectWalkthrough({
                     : "empty"
                 }
                 loading="eager"
-                fetchPriority={index === 0 ? "high" : "low"}
+                fetchPriority={isCurrent || index === target ? "high" : "low"}
+                onLoad={({ currentTarget: image }) => {
+                  finishImage(index, {
+                    src: image.currentSrc,
+                    ratio: image.naturalWidth / image.naturalHeight,
+                  });
+                }}
+                onError={() => finishImage(index, null)}
               />
             </button>
           );
         })}
-        {"video" in active && (
-          <div className="walkthrough-video">{active.video}</div>
-        )}
       </div>
       <figcaption className="walkthrough-caption">
         <div className="walkthrough-copy" aria-live="polite" aria-atomic="true">
@@ -262,6 +374,18 @@ export function ProjectWalkthrough({
             <Dialog.Content
               ref={prepareImageDialog}
               className="project-image-dialog"
+              data-image-index={current}
+              style={
+                {
+                  "--project-gallery-wide-ratio": Math.max(
+                    ...imageSizes.map(({ ratio }) => ratio),
+                  ),
+                  "--project-gallery-tall-ratio": Math.min(
+                    ...imageSizes.map(({ ratio }) => ratio),
+                  ),
+                  "--project-gallery-natural-width": `${Math.max(...imageSizes.map(({ width }) => width))}px`,
+                } as CSSProperties
+              }
               aria-modal="true"
               onKeyDown={(event) => {
                 if (
@@ -299,19 +423,27 @@ export function ProjectWalkthrough({
                 className="project-image-dismiss"
                 aria-label="Close image"
               >
-                <AnimatePresence initial={false} custom={switchDirection}>
+                <AnimatePresence initial={false}>
                   <motion.span
                     key={current}
                     className="project-image-layer"
-                    data-project-slide={current}
-                    custom={switchDirection}
-                    variants={imageSwitch}
-                    initial="enter"
-                    animate="show"
-                    exit="exit"
+                    data-image-index={current}
+                    data-presentation={active.presentation}
+                    style={
+                      {
+                        "--project-image-ratio": imageRatio,
+                        "--project-image-width": `${imageSize.width}px`,
+                        "--project-image-thumbnail": thumbnail
+                          ? `url("${thumbnail.src}")`
+                          : "none",
+                      } as CSSProperties
+                    }
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
                     transition={{
-                      duration: reducedMotion ? 0 : 0.28,
-                      ease: [0.22, 1, 0.36, 1],
+                      duration: reducedMotion ? 0.13 : 0.2,
+                      ease: [0.4, 0, 0.2, 1],
                     }}
                   >
                     <Image
@@ -323,7 +455,7 @@ export function ProjectWalkthrough({
                       height={
                         typeof active.image === "string" ? 900 : undefined
                       }
-                      unoptimized
+                      sizes="(max-width: 884px) calc(100vw - 24px), 860px"
                       onLoad={(event) => {
                         event.currentTarget.style.backgroundImage = "none";
                       }}

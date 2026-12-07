@@ -1,5 +1,6 @@
 import { Star } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { BackLink, NotebookFooter } from "@/components/notebook";
 import { PreviewLink as Link } from "@/components/preview-link";
@@ -128,7 +129,19 @@ export default async function ProjectPage({ params }: Props) {
           <BackLink href="/#projects" label="Back to projects" />
         </div>
         <div className="project-heading-row">
-          <h1>{project.name}</h1>
+          <h1>
+            {project.icon && (
+              <Image
+                className="project-heading-icon"
+                src={project.icon}
+                alt=""
+                width={32}
+                height={32}
+                unoptimized
+              />
+            )}
+            {project.name}
+          </h1>
           <span className="project-heading-rule" aria-hidden="true" />
           <div className="project-tags">
             {(project.tags ?? [project.category]).map((tag) => (

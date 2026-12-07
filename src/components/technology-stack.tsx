@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { Tooltip } from "radix-ui";
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 
 type Technology = {
   name: string;
@@ -88,24 +87,17 @@ export function TechnologyIcons({
                 setActiveName(name);
               }}
             >
-              <Image
-                className={darkIcon ? "technology-logo-light" : undefined}
-                src={`${iconDirectory}/${icon}`}
-                alt=""
-                width={20}
-                height={20}
-                unoptimized
+              <span
+                className="technology-logo"
+                aria-hidden="true"
+                style={
+                  {
+                    "--technology-logo": `url("${iconDirectory}/${icon}")`,
+                    "--technology-logo-dark":
+                      darkIcon && `url("${iconDirectory}/${darkIcon}")`,
+                  } as CSSProperties
+                }
               />
-              {darkIcon && (
-                <Image
-                  className="technology-logo-dark"
-                  src={`${iconDirectory}/${darkIcon}`}
-                  alt=""
-                  width={20}
-                  height={20}
-                  unoptimized
-                />
-              )}
             </Tooltip.Trigger>
             <Tooltip.Portal>
               <Tooltip.Content

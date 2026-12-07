@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import { MilestonePreview } from "@/components/milestone-preview";
 import { PreviewLink as Link } from "@/components/preview-link";
 import { PreviewLinkGroup } from "@/components/preview-link-group";
@@ -39,6 +40,7 @@ export function Wins() {
       </PreviewLinkGroup>
       <Link href="/events" className="quiet-link">
         All hackathons &amp; events
+        <ArrowUpRight size={12} strokeWidth={1.5} aria-hidden="true" />
       </Link>
     </section>
   );

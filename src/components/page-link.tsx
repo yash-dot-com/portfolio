@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ComponentProps, useContext, useRef } from "react";
-import { PageNavigationContext } from "@/components/page-navigation";
+import {
+  PageNavigationContext,
+  type SlideDirection,
+} from "@/components/page-navigation";
 
 export function PageLink({
   href,
@@ -11,8 +14,12 @@ export function PageLink({
   onNavigate,
   scroll,
   returnToPrevious = false,
+  slideDirection,
   ...props
-}: ComponentProps<typeof Link> & { returnToPrevious?: boolean }) {
+}: ComponentProps<typeof Link> & {
+  returnToPrevious?: boolean;
+  slideDirection?: SlideDirection;
+}) {
   const navigate = useContext(PageNavigationContext);
   const pathname = usePathname();
   const clickedLink = useRef<HTMLAnchorElement>(null);
@@ -38,11 +45,11 @@ export function PageLink({
         });
         if (prevented || !clickedLink.current) return;
         if (
-          navigate?.(
-            clickedLink.current,
-            returnToPrevious,
-            props.replace ?? false,
-          )
+          navigate?.(clickedLink.current, {
+            back: returnToPrevious,
+            replace: props.replace ?? false,
+            slideDirection,
+          })
         ) {
           event.preventDefault();
         }

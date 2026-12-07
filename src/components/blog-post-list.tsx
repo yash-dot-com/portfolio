@@ -1,17 +1,12 @@
 import { PreviewLink as Link } from "@/components/preview-link";
 import { PreviewLinkGroup } from "@/components/preview-link-group";
-import { getPreviewThumbnails } from "@/lib/link-previews";
 import { posts } from "@/lib/posts";
-
-const thumbnails = getPreviewThumbnails(
-  posts.map((post) => `/blogs/${post.slug}`),
-);
 
 export function BlogPostList({ fromHome = false }: { fromHome?: boolean }) {
   const query = fromHome ? { from: "blog" } : undefined;
 
   return (
-    <PreviewLinkGroup className="notes-list" thumbnails={thumbnails}>
+    <PreviewLinkGroup className="notes-list">
       {posts.map((post) => (
         <Link
           href={{ pathname: `/blogs/${post.slug}`, query }}

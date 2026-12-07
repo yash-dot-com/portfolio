@@ -108,10 +108,3 @@ export function getLinkPreview(href: string): LinkPreview {
     return { description: "Open this link in a new tab." };
   return { description: "More about my work and experiments." };
 }
-
-export function getPreviewThumbnails(keys: string[]) {
-  return keys.flatMap((key) => {
-    const { image } = getLinkPreview(key);
-    return image && typeof image !== "string" ? [image.src] : [];
-  });
-}

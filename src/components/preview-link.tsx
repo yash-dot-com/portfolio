@@ -16,6 +16,18 @@ type Props = ComponentProps<typeof Link> & {
   previewKey?: string;
 };
 
+const warmedPreviews = new Set<string>();
+
+function warmPreview(image: ReturnType<typeof getLinkPreview>["image"]) {
+  const src = typeof image === "string" ? image : image?.src;
+  if (!src || warmedPreviews.has(src)) return;
+  warmedPreviews.add(src);
+  const preload = new window.Image();
+  preload.fetchPriority = "low";
+  preload.onerror = () => warmedPreviews.delete(src);
+  preload.src = src;
+}
+
 function PreviewThumbnail({
   image,
 }: {
@@ -99,8 +111,10 @@ export function PreviewLink({
   );
 
   if (group) {
-    const show = (anchor: HTMLAnchorElement) =>
+    const show = (anchor: HTMLAnchorElement) => {
+      warmPreview(preview.image);
       group.show({ id: previewId, anchor, content: previewContent });
+    };
     return (
       <Link
         {...props}
@@ -139,9 +153,16 @@ export function PreviewLink({
       <HoverCardTrigger asChild>
         <Link
           {...props}
-          onPointerEnter={onPointerEnter}
+          onPointerEnter={(event) => {
+            onPointerEnter?.(event);
+            if (!event.defaultPrevented && event.pointerType !== "touch")
+              warmPreview(preview.image);
+          }}
           onPointerLeave={onPointerLeave}
-          onFocus={onFocus}
+          onFocus={(event) => {
+            onFocus?.(event);
+            if (!event.defaultPrevented) warmPreview(preview.image);
+          }}
           onBlur={onBlur}
           onClick={(event) => {
             setOpen(false);

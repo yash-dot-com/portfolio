@@ -36,7 +36,13 @@ type Navigation = {
   origin?: SelectionOrigin;
 };
 
-type SlideDirection = "forward" | "back";
+export type SlideDirection = "forward" | "back";
+
+type NavigationOptions = {
+  back: boolean;
+  replace: boolean;
+  slideDirection?: SlideDirection;
+};
 
 type RouteSlide = {
   transition: ViewTransition;
@@ -45,10 +51,10 @@ type RouteSlide = {
 };
 
 const slideWaitLimit = 450;
-const slideEasing = "cubic-bezier(0.32, 0.02, 0.27, 1)";
+const slideEasing = "cubic-bezier(0.32, 0, 0.24, 1)";
 
 export const PageNavigationContext = createContext<
-  ((link: HTMLAnchorElement, back: boolean, replace: boolean) => boolean) | null
+  ((link: HTMLAnchorElement, options: NavigationOptions) => boolean) | null
 >(null);
 
 function pageKey(url: URL) {
@@ -188,7 +194,13 @@ export function PageNavigation({ children }: { children: ReactNode }) {
       update: () => void,
       awaitingPopState = false,
     ) => {
-      if (reducedMotion() || !document.startViewTransition) return false;
+      // The smooth-scroll wrapper is fixed to the viewport when the smoother is active.
+      if (
+        reducedMotion() ||
+        !document.startViewTransition ||
+        !ScrollSmoother.get()
+      )
+        return false;
 
       let complete = () => {};
       let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -308,9 +320,10 @@ export function PageNavigation({ children }: { children: ReactNode }) {
         ?.animate(
           [
             {
+              opacity: 0.72,
               translate: navigation.direction === "forward" ? "16px" : "-16px",
             },
-            { translate: "0px" },
+            { opacity: 1, translate: "0px" },
           ],
           { duration: 280, easing: slideEasing },
         );
@@ -373,7 +386,10 @@ export function PageNavigation({ children }: { children: ReactNode }) {
   }, [cancelSlide, commit, getEntry, holdScroll, releaseScroll, savePosition]);
 
   const navigate = useCallback(
-    (link: HTMLAnchorElement, back: boolean, replace: boolean) => {
+    (
+      link: HTMLAnchorElement,
+      { back, replace, slideDirection }: NavigationOptions,
+    ) => {
       const url = new URL(link.href);
       const destination = pageKey(url);
       if (destination === pageKey(new URL(window.location.href))) return false;
@@ -394,7 +410,7 @@ export function PageNavigation({ children }: { children: ReactNode }) {
         return true;
       }
 
-      const direction = back ? "back" : "forward";
+      const direction = slideDirection ?? (back ? "back" : "forward");
       pending.current = {
         destination,
         direction,

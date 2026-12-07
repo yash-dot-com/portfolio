@@ -1,4 +1,5 @@
 import type { StaticImageData } from "next/image";
+import socraticaIcon from "../../public/projects/socratica/icon-small.webp";
 import crawlPreview from "../../public/recent/previews/crawl-io.webp";
 import pramanikPreview from "../../public/recent/previews/pramanik.webp";
 import qaPreview from "../../public/recent/previews/qa-agent.webp";
@@ -59,7 +60,7 @@ export const projects: Project[] = [
   {
     slug: "socratica",
     name: "Socratica",
-    icon: "/projects/socratica/icon.webp",
+    icon: socraticaIcon.src,
     category: "Learning",
     tags: ["AI tutor", "Desktop app"],
     tagline: "A whole canvas for your next question.",

@@ -11,7 +11,6 @@ const navigation = [
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const onHome = pathname === "/";
   const [, section] = pathname.split("/");
   const activeHref =
     section === "projects" || section === "events"
@@ -21,13 +20,8 @@ export function SiteHeader() {
         : `/${section}`;
   const activeIndex = navigation.findIndex((item) => item.href === activeHref);
 
-  const hideDesktopNav = onHome || pathname === "/blogs";
-
   return (
-    <header
-      className="site-header"
-      data-hide-desktop-nav={hideDesktopNav || undefined}
-    >
+    <header className="site-header">
       <nav className="site-nav" aria-label="Primary navigation">
         {navigation.map((item, index) => (
           <Link
@@ -63,7 +57,7 @@ export function SiteHeader() {
           linkedin
         </Link>
       </nav>
-      {onHome && <HomeSectionMenu />}
+      <HomeSectionMenu />
     </header>
   );
 }

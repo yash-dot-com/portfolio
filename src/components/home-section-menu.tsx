@@ -1,6 +1,7 @@
 "use client";
 
 import { ScrollSmoother } from "gsap/ScrollSmoother";
+import { usePathname } from "next/navigation";
 import {
   type MouseEvent,
   useEffect,
@@ -9,6 +10,7 @@ import {
   useState,
 } from "react";
 import { ContactLinks } from "@/components/contact-links";
+import { PageLink } from "@/components/page-link";
 
 const sections = [
   { id: "about", label: "About" },
@@ -18,6 +20,13 @@ const sections = [
   { id: "blog", label: "Writing" },
   { id: "community", label: "Experience" },
 ];
+
+const pageSections = new Map([
+  ["projects", "projects"],
+  ["events", "wins"],
+  ["blogs", "blog"],
+  ["hello-world", "blog"],
+]);
 
 function shimmerHeading(section: HTMLElement) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -32,6 +41,9 @@ function shimmerHeading(section: HTMLElement) {
 }
 
 export function HomeSectionMenu() {
+  const pathname = usePathname();
+  const onHome = pathname === "/";
+  const SectionLink = onHome ? "a" : PageLink;
   const [current, setCurrent] = useState(sections[0]);
   const [hovered, setHovered] = useState<string>();
   const [destination, setDestination] = useState<string>();
@@ -48,24 +60,32 @@ export function HomeSectionMenu() {
   }>(undefined);
   const scheduleUpdate = useRef<() => void>(undefined);
   const endSelection = useRef<{ id: string; reached: boolean }>(undefined);
-  const selected = destination ?? current.id;
+  const pendingSection = onHome ? destination : undefined;
+  const selected = onHome
+    ? (pendingSection ?? current.id)
+    : pageSections.get(pathname.split("/")[1]);
   const preview =
-    destination ?? hovered ?? (contactsOpen ? "contact" : current.id);
+    pendingSection ?? hovered ?? (contactsOpen ? "contact" : selected);
 
   useLayoutEffect(() => {
     const indicator = pill.current;
-    const item = links.current?.querySelector<HTMLElement>(
-      `[data-menu-item="${preview}"]`,
-    );
-    if (!indicator || !item) return;
+    // The link changes between an anchor and a PageLink. Its row stays mounted.
+    const row = links.current
+      ?.querySelector(`[data-menu-item="${preview}"]`)
+      ?.closest("li");
+    if (!indicator) return;
+    if (!row) {
+      indicator.style.inlineSize = "0";
+      return;
+    }
 
     const placePill = () => {
-      indicator.style.inlineSize = `${item.offsetWidth}px`;
-      indicator.style.translate = `0 ${item.offsetTop}px`;
+      indicator.style.inlineSize = `${row.offsetWidth}px`;
+      indicator.style.translate = `0 ${row.offsetTop}px`;
     };
     placePill();
     const size = new ResizeObserver(placePill);
-    size.observe(item);
+    size.observe(row);
     return () => size.disconnect();
   }, [preview]);
 
@@ -94,6 +114,7 @@ export function HomeSectionMenu() {
   }, [contactsOpen]);
 
   useEffect(() => {
+    if (!onHome) return;
     const content = document.getElementById("main-content");
     if (!content) return;
 
@@ -106,7 +127,7 @@ export function HomeSectionMenu() {
         return element ? [{ section, element }] : [];
       })
       .reverse();
-    let active = sections[0];
+    let active: (typeof sections)[number] | undefined;
     let frame = 0;
 
     const releaseJump = () => {
@@ -133,6 +154,13 @@ export function HomeSectionMenu() {
         shimmerHeading(jump.section);
       }
       const atEnd = top < -1 && bottom <= viewportHeight + 2;
+      // A newly opened Home section can land at its shared scroll limit.
+      if (!active && atEnd && !endSelection.current) {
+        const id = window.location.hash.slice(1);
+        if (targets.some(({ section }) => section.id === id)) {
+          endSelection.current = { id, reached: true };
+        }
+      }
       const selection = endSelection.current;
       if (selection) {
         if (atEnd) selection.reached = true;
@@ -175,9 +203,10 @@ export function HomeSectionMenu() {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("wheel", releaseJump);
       window.removeEventListener("resize", schedule);
-      window.clearTimeout(pendingJump.current?.timeout);
+      releaseJump();
+      endSelection.current = undefined;
     };
-  }, []);
+  }, [onHome]);
 
   function jumpTo(event: MouseEvent<HTMLAnchorElement>, id: string) {
     if (
@@ -192,7 +221,7 @@ export function HomeSectionMenu() {
     if (!section) return;
 
     event.preventDefault();
-    const { hash } = event.currentTarget;
+    const hash = `#${id}`;
     if (window.location.hash !== hash)
       window.history.replaceState(window.history.state, "", hash);
 
@@ -237,7 +266,7 @@ export function HomeSectionMenu() {
   return (
     <nav
       className="home-section-menu"
-      aria-label="On this page"
+      aria-label={onHome ? "On this page" : "Portfolio navigation"}
       onPointerLeave={() => setHovered(undefined)}
     >
       <span ref={pill} className="home-section-pill" aria-hidden="true">
@@ -250,16 +279,20 @@ export function HomeSectionMenu() {
       <ul ref={links} id="home-section-links" className="home-section-links">
         {sections.map(({ id, label }) => (
           <li key={id}>
-            <a
-              href={`#${id}`}
+            <SectionLink
+              href={`${onHome ? "" : "/"}#${id}`}
+              {...(!onHome && { slideDirection: "back" as const })}
               aria-current={selected === id ? "location" : undefined}
               data-menu-item={id}
               data-preview={preview === id || undefined}
               onPointerEnter={() => setHovered(id)}
-              onClick={(event) => jumpTo(event, id)}
+              onClick={(event) => {
+                setContactsOpen(false);
+                if (onHome) jumpTo(event, id);
+              }}
             >
               {label}
-            </a>
+            </SectionLink>
           </li>
         ))}
         <li ref={contactItem}>

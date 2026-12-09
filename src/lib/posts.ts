@@ -3,9 +3,9 @@ import dockerPreview from "../../public/recent/previews/docker-kubernetes.webp";
 export const posts = [
   {
     slug: "docker-kubernetes-sessions",
-    title: "Teaching Docker & Kubernetes",
+    title: "I taught Docker and Kubernetes at my college",
     summary:
-      "Two one-hour hands-on sessions at my college, and what teaching them helped me understand about cloud engineering.",
+      "What I learned from co-teaching Docker and Kubernetes through two hands-on demos at college.",
     kind: "session notes",
     image: dockerPreview,
     date: "2026-11-03",
@@ -14,32 +14,12 @@ export const posts = [
     documentTitle: "Docker & Kubernetes session slides",
     documentSize: "1.2 MB · 37 pages",
     introduction:
-      "I recently co-taught two one-hour hands-on sessions on Docker and Kubernetes at my college. The sessions made me think more carefully about why cloud engineering can feel difficult to learn.",
-    sections: [
-      {
-        title: "Start with the problem",
-        points: [
-          "Cloud wasn’t built as a curriculum. It grew out of failures, constraints, scaling problems, and operational pain.",
-          "Instead of memorising what every service does, I try to ask: why would someone need this in the first place?",
-          "That is how I structured the sessions. Introduce the problem, then show the tool as a way to solve it.",
-        ],
-      },
-      {
-        title: "What we worked through",
-        points: [
-          "Docker images and containers, starting with the problem of an application behaving differently across environments.",
-          "Running containers and building an image, then moving into Kubernetes concepts and deployments.",
-          "Metrics Server and Horizontal Pod Autoscaler, connecting resource metrics to changes in replica count.",
-        ],
-      },
-      {
-        title: "A starting point, with room to dig deeper",
-        points: [
-          "One hour is nowhere near enough to understand Docker or Kubernetes properly. I wanted people to leave with a useful mental model and somewhere to start.",
-          "Teaching also helped me see where cloud concepts become confusing, especially when tools are introduced without the problems behind them.",
-          "If you use the slides, check commands, installation links, and tooling against the current docs. There are usually several ways to solve the same problem.",
-        ],
-      },
+      "I co-taught two hands-on sessions at college. We had an hour for Docker and an hour for Kubernetes, so we started by getting a web server running.",
+    paragraphs: [
+      "For Docker, we ran Nginx in a container on an EC2 instance. Nginx listens on port 80 inside the container. We mapped that to port 8080 on the EC2 instance and opened it in a browser. That one example gave us enough to talk about what the image contains, what Docker starts when you run it, and how a request gets to the container.",
+      "Then came the Kubernetes part. Okay, we have a container running. What if we want three copies of the app? What happens if one of them goes down?",
+      "We used Minikube for that demo and deployed a small Python server. We exposed it through a Service so we could reach it, then used Metrics Server and the Horizontal Pod Autoscaler to set up scaling based on CPU usage. By then, “replicas” just meant copies of the little server we’d already been working with.",
+      "There’s a lot more to both tools, but that’s what we covered in two hours. I’ve put the slides here if you want to try the demos yourself.",
     ],
   },
   {

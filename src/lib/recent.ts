@@ -15,11 +15,11 @@ export const recent = [
     previewKey: "socratica-v2-design",
   },
   {
-    title: "Teaching Docker & Kubernetes",
+    title: "I taught Docker and Kubernetes at my college",
     kind: "session · college",
     image: dockerPreview,
     description:
-      "Two one-hour hands-on sessions, starting with the problem before the tool.",
+      "What I learned from co-teaching Docker and Kubernetes through two hands-on demos at college.",
     href: "/blogs/docker-kubernetes-sessions",
   },
   {

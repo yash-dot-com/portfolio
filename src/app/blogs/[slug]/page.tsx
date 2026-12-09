@@ -51,7 +51,10 @@ export default async function PostPage({ params }: Props) {
         }
       />
       <article className="blog-article-body">
-        {post.sections.map((section) => (
+        {post.paragraphs?.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+        {post.sections?.map((section) => (
           <section key={section.title} className="detail-section">
             <h2>{section.title}</h2>
             <ul className="digest-points">

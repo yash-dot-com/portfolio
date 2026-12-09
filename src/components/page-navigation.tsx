@@ -31,6 +31,7 @@ type PageEntry = {
 
 type Navigation = {
   destination: string;
+  hash?: string;
   direction?: SlideDirection;
   previousId?: string;
   position?: number;
@@ -251,8 +252,17 @@ export function PageNavigation({ children }: { children: ReactNode }) {
 
   const commit = useCallback(() => {
     const url = new URL(window.location.href);
-    const saved = readEntry();
     const navigation = pending.current;
+    if (
+      navigation?.hash !== undefined &&
+      navigation.destination === pageKey(url) &&
+      navigation.hash !== url.hash
+    ) {
+      // A cached route can retain a fragment from an earlier visit.
+      url.hash = navigation.hash;
+      window.history.replaceState(window.history.state, "", url);
+    }
+    const saved = readEntry();
     const activeSlide = slide.current;
 
     if (current.current?.href === url.href && current.current.id === saved?.id)
@@ -415,6 +425,7 @@ export function PageNavigation({ children }: { children: ReactNode }) {
       const direction = slideDirection ?? (back ? "back" : "forward");
       pending.current = {
         destination,
+        hash: url.hash,
         direction,
         previousId: replace ? previous?.previousId : previous?.id,
         position: back ? positions.current.get(destination) : undefined,

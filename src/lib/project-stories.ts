@@ -15,147 +15,63 @@ import socraticaV2AwsVpc from "../../public/projects/socratica/socratica-v2-aws-
 import socraticaV2Kubernetes from "../../public/projects/socratica/socratica-v2-kubernetes.webp";
 import socraticaWaitlist from "../../public/projects/socratica/socratica-waitlist-screenshot.webp";
 
-type Story = {
+type ProjectScreenshot = {
   title: string;
-  points: string[];
-  images?: {
-    title: string;
-    image: StaticImageData;
-    alt: string;
-    caption: string;
-  }[];
+  image: StaticImageData;
+  alt: string;
+  caption: string;
 };
-export const projectStories: Record<string, Story[]> = {
-  "qa-agent": [
-    {
-      title: "Explore the application",
-      points: [
-        "Interact with the application through agent-browser.",
-        "Follow user flows to find broken interactions and unexpected behavior.",
-      ],
-    },
-    {
-      title: "Look beyond the interface",
-      points: [
-        "Inspect network traffic, API requests, responses, and backend signals.",
-        "Gather visual recordings and logs that explain observed behavior.",
-      ],
-    },
-    {
-      title: "Make the handoff actionable",
-      points: [
-        "Describe what happened and what was expected.",
-        "Give a coding agent evidence and context to investigate and fix the issue.",
-      ],
-    },
-  ],
+
+export const projectScreenshots: Record<string, ProjectScreenshot[]> = {
   pramanik: [
     {
-      title: "One issue, one shared case",
-      points: [
-        "Group related complaints, resident reports, and photos.",
-        "Keep conversations, commitments, and next steps in one case history.",
-        "Three parallel agents and a coordinator plan case actions. Case-scoped checks and Zod validate their outputs.",
-      ],
-      images: [
-        {
-          title: "Reported issues on the map",
-          image: pramanikMap,
-          alt: "Pramanik map dashboard showing civic issues and geographic clusters",
-          caption:
-            "The map brings reported issues and their locations together.",
-        },
-        {
-          title: "Track progress across cases",
-          image: pramanikIssues,
-          alt: "Pramanik issues dashboard with case cards and status filters",
-          caption:
-            "The issues dashboard groups cases by progress and verification status.",
-        },
-      ],
+      title: "Reported issues on the map",
+      image: pramanikMap,
+      alt: "Pramanik map dashboard showing civic issues and geographic clusters",
+      caption: "The map brings reported issues and their locations together.",
     },
     {
-      title: "Follow-ups that keep their context",
-      points: [
-        "Call through Bolna and OpenAI Realtime with tools, transcripts, and recordings.",
-        "Persist case context in SQLite and Drizzle.",
-        "Use retries, exclusive job leases, duplicate-dispatch safeguards, and deadline reminders.",
-      ],
-      images: [
-        {
-          title: "Follow up from the case history",
-          image: pramanikCase,
-          alt: "Detailed Pramanik civic issue view with report, timeline, and follow-up action",
-          caption:
-            "A case view keeps the report and follow-up actions beside the map.",
-        },
-      ],
+      title: "Track progress across cases",
+      image: pramanikIssues,
+      alt: "Pramanik issues dashboard with case cards and status filters",
+      caption:
+        "The issues dashboard groups cases by progress and verification status.",
     },
     {
-      title: "A clear entry point",
-      points: [
-        "Explain the reporting and follow-up workflow on the landing page.",
-        "Show the agent and voice stack behind the prototype.",
-      ],
-      images: [
-        {
-          title: "Where residents report a problem",
-          image: pramanikHome,
-          alt: "Pramanik landing page introducing the autonomous accountability office",
-          caption:
-            "The public entry point: report an issue and follow its progress.",
-        },
-        {
-          title: "Tools for voice and case planning",
-          image: pramanikStack,
-          alt: "Pramanik technology section describing its agents and voice services",
-          caption:
-            "The stack behind case planning, voice calls, and follow-ups.",
-        },
-      ],
+      title: "Follow up from the case history",
+      image: pramanikCase,
+      alt: "Detailed Pramanik civic issue view with report, timeline, and follow-up action",
+      caption:
+        "The case keeps call transcripts, recordings, and deadlines together so the next call can pick up where the last one left off.",
+    },
+    {
+      title: "Where residents report a problem",
+      image: pramanikHome,
+      alt: "Pramanik landing page introducing the autonomous accountability office",
+      caption: "Residents can report an issue and follow its progress here.",
+    },
+    {
+      title: "Tools for voice and case planning",
+      image: pramanikStack,
+      alt: "Pramanik technology section describing its agents and voice services",
+      caption:
+        "Bolna and OpenAI Realtime handle the calls. Three agents suggest next steps, and a coordinator uses those suggestions to plan the follow-up.",
     },
   ],
   "crawl-io": [
     {
-      title: "Decoupled by design",
-      points: [
-        "Separate scheduling, crawling, discovery, and storage across AWS services.",
-        "Provision infrastructure with Terraform.",
-      ],
-      images: [
-        {
-          title: "How a crawl fans out",
-          image: crawlFanout,
-          alt: "Crawl.io fan-out architecture with EC2 coordinators, an SQS work queue, parallel Lambda workers, and storage in S3 and RDS",
-          caption:
-            "SQS distributes crawl jobs across parallel Lambda workers. A storage worker saves datasets in S3 and metadata in RDS.",
-        },
-      ],
+      title: "How a crawl fans out",
+      image: crawlFanout,
+      alt: "Crawl.io fan-out architecture with EC2 coordinators, an SQS work queue, parallel Lambda workers, and storage in S3 and RDS",
+      caption:
+        "SQS distributes crawl jobs across parallel Lambda workers. A storage worker saves datasets in S3 and metadata in RDS.",
     },
     {
       title: "From a URL to a dataset",
-      points: [
-        "Load crawl configuration and normalize, validate, and deduplicate URLs in the coordinator.",
-        "Apply crawl limits and filters, and respect robots.txt rules.",
-        "Fetch pages, parse content, and extract links in parallel Lambda workers.",
-        "Send discovered links back to the coordinator and processed results to a separate storage worker.",
-      ],
-      images: [
-        {
-          title: "From a URL to a dataset",
-          image: crawlArchitecture,
-          alt: "Crawl.io workflow from the CLI and configuration loader through the EC2 coordinator, SQS work, discovery and result queues, Lambda workers, RDS, and S3",
-          caption:
-            "The complete workflow, including the discovery queue that feeds newly found URLs back to the coordinator.",
-        },
-      ],
-    },
-    {
-      title: "Observable and testable",
-      points: [
-        "Use structured logging and backend-independent metrics.",
-        "Keep deterministic pytest tests and deployment troubleshooting documentation.",
-      ],
+      image: crawlArchitecture,
+      alt: "Crawl.io workflow from the CLI and configuration loader through the EC2 coordinator, SQS work, discovery and result queues, Lambda workers, RDS, and S3",
+      caption:
+        "Workers send new links back to the coordinator, which removes duplicates, checks robots.txt, and applies the crawl limits before queuing more work.",
     },
   ],
 };

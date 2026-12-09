@@ -39,7 +39,7 @@ export const projects: Project[] = [
     tags: ["Voice agents", "3rd place"],
     tagline: "You report the problem. We keep following up.",
     description:
-      "Pramanik gives civic complaints a shared case history. Multilingual voice agents make follow-up calls and track commitments. Our team placed third at the OpenAI DevDay Community Hackathon in Pune.",
+      "We built Pramanik to keep civic complaints from getting lost between calls. It groups reports and photos into one case, then uses multilingual voice agents to follow up and record what was promised. We placed third at the OpenAI DevDay Community Hackathon in Pune.",
     repoUrl: "https://github.com/yash-dot-com/pramanick",
     liveUrl: "https://pramanick.vercel.app",
     youtubeVideos: [{ id: "sWkEuu7phnU", title: "Pramanik · project demo" }],
@@ -90,7 +90,7 @@ export const projects: Project[] = [
     category: "Cloud infrastructure",
     tagline: "Distributed crawling. Reproducible infrastructure.",
     description:
-      "Crawl.io is a distributed web crawler for building training, retrieval, and search datasets. It separates scheduling, crawling, URL discovery, and storage across AWS services.",
+      "I built Crawl.io to turn a list of URLs into datasets for search, retrieval, and training. It crawls pages in parallel on AWS, with Terraform to set up the infrastructure.",
     repoUrl: "https://github.com/yash-dot-com/corpora",
     previewImage: crawlPreview,
     technologies: [
@@ -113,7 +113,7 @@ export const projects: Project[] = [
     tags: ["Developer tooling", "Top 5"],
     tagline: "Investigate behavior. Gather evidence. Close the loop.",
     description:
-      "An autonomous end-to-end QA hackathon prototype that explores user flows, inspects network and API signals, and gathers visual evidence for coding-agent handoffs. Top 5 at FlytBase’s Tireless Hand Challenge.",
+      "We built this QA agent at FlytBase’s Tireless Hand Challenge, where it finished in the top five. It tries user flows in a browser and checks the API requests behind them. When something breaks, it gives a coding agent the logs, recordings, and a short report explaining what it expected to happen.",
     repoUrl: "",
     previewImage: qaPreview,
     technologies: ["agent-browser"],

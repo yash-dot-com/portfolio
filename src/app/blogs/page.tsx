@@ -32,7 +32,7 @@ export default function BlogsPage() {
         </h2>
         {upcomingJournalTopics.map(({ title, entries }) => (
           <details className="journal-topic" key={title}>
-            <summary>
+            <summary data-interface-sound="disclosure">
               <h3>
                 {title}
                 <span className="row-rule" aria-hidden="true" />

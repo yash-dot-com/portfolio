@@ -327,7 +327,10 @@ body {
   inset-inline: 0;
   border-block-start: 1px solid var(--border);
 }
-.notebook-footer .contact-links {
+.notebook-footer-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin-inline-start: auto;
 }
 .notebook-footer .footer-name {
@@ -1263,30 +1266,6 @@ body {
   .walkthrough-controls > button {
     transition: none;
   }
-}
-.project-build-notes {
-  margin-top: 32px;
-  border-top: 1px solid var(--border);
-  padding-top: 16px;
-}
-.project-build-notes > summary {
-  width: fit-content;
-  color: var(--muted-foreground);
-  cursor: pointer;
-}
-.project-build-notes > summary:is(:hover, :focus-visible) {
-  color: var(--foreground);
-}
-.project-build-notes > section {
-  margin-top: 20px;
-}
-.project-build-notes h2 {
-  margin-bottom: 8px;
-  font-size: var(--type-item);
-  font-weight: 500;
-}
-.project-build-notes p {
-  color: var(--muted-foreground);
 }
 .detail-summary {
   font-size: var(--type-body);

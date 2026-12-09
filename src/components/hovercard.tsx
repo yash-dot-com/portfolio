@@ -29,7 +29,10 @@ export function ParticipationSection({
           value={`item-${index}`}
           className="event-row"
         >
-          <AccordionTrigger className="event-expand">
+          <AccordionTrigger
+            className="event-expand"
+            data-interface-sound="disclosure"
+          >
             <span className="event-name">{event.eventName}</span>
             <span className="row-rule" aria-hidden="true" />
             {event.result && (

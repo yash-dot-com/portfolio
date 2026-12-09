@@ -17,7 +17,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { VideoPlayer } from "@/components/video-player";
 import { YouTubeVideo } from "@/components/youtube-video";
-import { projectStories, socraticaWalkthrough } from "@/lib/project-stories";
+import {
+  projectScreenshots,
+  socraticaWalkthrough,
+} from "@/lib/project-stories";
 import { type Project, projects } from "@/lib/projects";
 
 const projectLogos: Record<string, readonly TechnologyName[]> = {
@@ -34,9 +37,7 @@ function getProjectSlides(project: Project): ProjectSlide[] {
   const isSocratica = project.slug === "socratica";
   const screenshots = isSocratica
     ? socraticaWalkthrough
-    : (projectStories[project.slug] ?? []).flatMap(
-        (section) => section.images ?? [],
-      );
+    : (projectScreenshots[project.slug] ?? []);
   const media: ProjectSlide[] = [
     ...(project.cover ? [project.cover] : []),
     ...project.media,
@@ -102,7 +103,6 @@ export default async function ProjectPage({ params }: Props) {
   const project = projects[index];
   const next = projects[(index + 1) % projects.length];
   const isSocratica = slug === "socratica";
-  const notes = projectStories[slug] ?? [];
   const logos = projectLogos[slug];
   const hasTech = project.technologies.length > 0;
   const liveAction = project.liveUrl && (
@@ -185,27 +185,6 @@ export default async function ProjectPage({ params }: Props) {
             </div>
           )}
         </div>
-      )}
-      {notes.length > 0 && (
-        <details className="project-build-notes">
-          <summary>Build notes</summary>
-          {notes.map((section) => (
-            <section key={section.title}>
-              <h2>{section.title}</h2>
-              <ul className="digest-points">
-                {section.points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-            </section>
-          ))}
-          {logos && logos.length < project.technologies.length && (
-            <section>
-              <h2>Full stack</h2>
-              <p>{project.technologies.join(" · ")}</p>
-            </section>
-          )}
-        </details>
       )}
       <Link className="next-notebook" href={`/projects/${next.slug}`}>
         <span>next project</span>

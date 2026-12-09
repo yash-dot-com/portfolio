@@ -13,6 +13,10 @@ import {
   useRef,
   useState,
 } from "react";
+import {
+  playInterfaceSound,
+  prepareInterfaceSound,
+} from "@/lib/interface-sound";
 
 export type ProjectSlide = { title: string; caption?: string } & (
   | { image: StaticImageData | string; alt: string; presentation?: "app-icon" }
@@ -119,6 +123,7 @@ export function ProjectWalkthrough({
       loaded: new Map(),
     }));
   const [imageOpen, setImageOpen] = useState(false);
+  const previousSlide = useRef(current);
   const imageTrigger = useRef<HTMLButtonElement>(null);
   const imageDialog = useRef<HTMLDivElement>(null);
   const imageBackdrop = useRef<HTMLDivElement>(null);
@@ -143,6 +148,13 @@ export function ProjectWalkthrough({
   const switchDuration = reducedMotion ? 0.13 : 0.32;
 
   useEffect(() => {
+    const previous = previousSlide.current;
+    previousSlide.current = current;
+    if (current !== previous)
+      playInterfaceSound(current > previous ? "stepForward" : "stepBack");
+  }, [current]);
+
+  useEffect(() => {
     if (outgoing.length === 0) return;
     // A quick reversal can cancel the opacity transition before it ends.
     const retire = window.setTimeout(
@@ -165,6 +177,8 @@ export function ProjectWalkthrough({
   }, []);
 
   function changeImageOpen(open: boolean) {
+    if (open === imageOpen) return;
+    playInterfaceSound(open ? "zoomIn" : "zoomOut");
     if (imageOpen && !open) {
       setSlide((slide) => ({ ...slide, target: slide.current }));
       const dialog = imageDialog.current;
@@ -196,6 +210,9 @@ export function ProjectWalkthrough({
   }
 
   function selectSlide(getIndex: (target: number) => number | undefined) {
+    const requested = getIndex(target);
+    if (requested !== undefined && requested !== target)
+      void prepareInterfaceSound();
     setSlide((slide) => {
       const index = getIndex(slide.target);
       if (index === undefined || index === slide.target) return slide;
@@ -311,7 +328,7 @@ export function ProjectWalkthrough({
               {...mediaState}
               aria-haspopup="dialog"
               aria-label={`Enlarge image: ${slide.alt}`}
-              onClick={() => setImageOpen(true)}
+              onClick={() => changeImageOpen(true)}
             >
               <Image
                 src={slide.image}

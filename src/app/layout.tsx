@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist_Mono, Handjet, Inter } from "next/font/google";
 import "./globals.css";
 import "./notebook.css";
+import { InterfaceSound } from "@/components/interface-sound";
 import { PageNavigation } from "@/components/page-navigation";
 import { SiteHeader } from "@/components/site-header";
 import { SmoothScroll } from "@/components/smooth-scroll";
@@ -52,6 +53,7 @@ export default function RootLayout({
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>
+        <InterfaceSound />
         <PageNavigation>
           <SiteHeader />
           <SmoothScroll>{children}</SmoothScroll>

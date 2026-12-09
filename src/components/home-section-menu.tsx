@@ -11,6 +11,7 @@ import {
 } from "react";
 import { ContactLinks } from "@/components/contact-links";
 import { PageLink } from "@/components/page-link";
+import { playInterfaceSound } from "@/lib/interface-sound";
 
 const sections = [
   { id: "about", label: "About" },
@@ -239,6 +240,8 @@ export function HomeSectionMenu() {
       (document.scrollingElement?.scrollHeight ?? 0) - root.clientHeight,
     );
     const top = Math.min(max, Math.max(0, target));
+    if (Math.abs(top - position) > 1)
+      playInterfaceSound(top > position ? "stepForward" : "stepBack");
     const reduce = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -300,6 +303,7 @@ export function HomeSectionMenu() {
             ref={contactButton}
             type="button"
             data-menu-item="contact"
+            data-interface-sound="disclosure"
             data-preview={preview === "contact" || undefined}
             aria-expanded={contactsOpen}
             aria-controls="home-contact-links"

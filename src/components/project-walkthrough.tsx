@@ -274,10 +274,7 @@ export function ProjectWalkthrough({
       : imageSize?.ratio;
 
   return (
-    <figure
-      className="project-walkthrough"
-      aria-label={last > 0 ? "Project walkthrough" : "Project preview"}
-    >
+    <figure className="project-walkthrough" aria-label="Project walkthrough">
       <div
         className="walkthrough-media"
         data-has-video={images.length < slides.length}

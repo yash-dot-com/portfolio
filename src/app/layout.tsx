@@ -27,9 +27,17 @@ const handjet = Handjet({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://yash-sonalekar.vercel.app"),
   title: "Yash Sonalekar",
   description:
     "Yash Sonalekar, backend engineer working with cloud and DevOps. Python, TypeScript, Rust, and agentic systems. Open to summer 2027 internships.",
+  openGraph: {
+    type: "website",
+    siteName: "Yash Sonalekar",
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
 };
 
 export default function RootLayout({

@@ -38,14 +38,10 @@ function getProjectSlides(project: Project): ProjectSlide[] {
   const screenshots = isSocratica
     ? socraticaWalkthrough
     : (projectScreenshots[project.slug] ?? []);
-  const media: ProjectSlide[] = [
-    ...(project.cover ? [project.cover] : []),
-    ...project.media,
-  ].map((item) =>
+  const media: ProjectSlide[] = project.media.map((item) =>
     item.type === "image"
       ? {
-          title:
-            item === project.cover ? "Project cover" : "Project screenshot",
+          title: "Project screenshot",
           caption: item.caption,
           image: item.src,
           alt: item.alt,
@@ -70,16 +66,7 @@ function getProjectSlides(project: Project): ProjectSlide[] {
       : undefined,
     video: <YouTubeVideo {...video} />,
   }));
-  const slides = [...screenshots, ...media, ...demos];
-  if (slides.length || !project.previewImage) return slides;
-
-  return [
-    {
-      title: "Project overview",
-      image: project.previewImage,
-      alt: `Illustration for ${project.name}`,
-    },
-  ];
+  return [...screenshots, ...media, ...demos];
 }
 
 type Props = { params: Promise<{ slug: string }> };
@@ -98,17 +85,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
-  const index = projects.findIndex((item) => item.slug === slug);
-  if (index < 0) notFound();
-  const project = projects[index];
-  const next = projects[(index + 1) % projects.length];
-  const isSocratica = slug === "socratica";
+  const project = projects.find((item) => item.slug === slug);
+  if (!project) notFound();
   const logos = projectLogos[slug];
   const hasTech = project.technologies.length > 0;
   const liveAction = project.liveUrl && (
     <Button asChild variant="outline">
       <Link href={project.liveUrl} target="_blank" rel="noreferrer">
-        {isSocratica ? "Live" : "Visit live project"}
+        Live
       </Link>
     </Button>
   );
@@ -171,25 +155,12 @@ export default async function ProjectPage({ params }: Props) {
           )}
           {hasActions && (
             <div className="detail-actions">
-              {isSocratica ? (
-                <>
-                  {repoAction}
-                  {liveAction}
-                </>
-              ) : (
-                <>
-                  {liveAction}
-                  {repoAction}
-                </>
-              )}
+              {repoAction}
+              {liveAction}
             </div>
           )}
         </div>
       )}
-      <Link className="next-notebook" href={`/projects/${next.slug}`}>
-        <span>next project</span>
-        <strong>{next.name}</strong>
-      </Link>
       <NotebookFooter />
     </main>
   );

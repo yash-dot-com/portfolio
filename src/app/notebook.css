@@ -1301,28 +1301,6 @@ body {
   border-radius: 6px;
   overflow: hidden;
 }
-.next-notebook {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: flex-end;
-  margin-top: 48px;
-  border-top: 1px solid var(--border);
-  padding-top: 18.75px;
-}
-.next-notebook > span {
-  color: var(--muted-foreground);
-  font-size: var(--type-meta);
-  line-height: 1.5;
-}
-.next-notebook strong {
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  font-size: var(--type-item);
-  font-weight: 400;
-  line-height: 1.5;
-}
 .reading-page.page-width {
   width: min(540px, calc(100% - 36px));
   padding-block: 72px 66px;
